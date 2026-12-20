@@ -2,7 +2,7 @@
 /**
  * Generate a podcast RSS feed for a Come, Follow Me scripture reading.
  *
- * Uses the Church study content API and official Church-hosted audio URLs.
+ * Uses the Church study pages and official Church-hosted audio URLs.
  * Defaults to the week containing today; pass --date YYYY-MM-DD to generate
  * another week.
  */
@@ -11,7 +11,6 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCHEDULE = require(path.join(ROOT, 'data/cfm-2026-old-testament.json'));
-const API = 'https://www.churchofjesuschrist.org/study/api/v3/language-pages/type/content';
 const SITE = 'https://www.churchofjesuschrist.org';
 const WEB_AUDIO_INDEX = 'https://ebible.org/eng-web/audio/';
 const WEB_TEXT_BASE = 'https://ebible.org/eng-web/';
@@ -99,12 +98,7 @@ function expandReading(reading) {
 async function resolveAudio({ book, chapter }) {
   const [slug, volume] = BOOKS[book];
   const uri = chapter == null ? `/scriptures/${volume}/${slug}` : `/scriptures/${volume}/${slug}/${chapter}`;
-  const url = new URL(API);
-  url.searchParams.set('lang', 'eng');
-  url.searchParams.set('uri', uri);
-  const response = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error(`${response.status} resolving ${book} ${chapter}`);
-  const data = await response.json();
+  const data = await fetchContent(uri);
   const audio = data?.meta?.audio || [];
   const mediaUrl = audio.map(a => a.mediaUrl).find(Boolean);
   if (!mediaUrl) throw new Error(`No audio URL for ${book} ${chapter}`);
@@ -174,13 +168,25 @@ function xml(s) {
 }
 
 
+// Study pages stream JSON strings across multiple scripts. Decode the strings
+// without executing publisher JavaScript, then read only the page metadata.
+function parseStudyPage(html, uri) {
+  const chunks = html.matchAll(/self\.__next_f\.push\(\[1,("(?:\\.|[^"\\])*")\]\)/g);
+  const payload = Array.from(chunks, match => JSON.parse(match[1])).join('');
+  const meta = payload.split('"meta":{').slice(1).find(part =>
+    part.includes('"canonicalUrl":"' + uri + '?'));
+  if (!meta) throw new Error('Missing study metadata for ' + uri);
+  const title = meta.match(/"seoTitle":("(?:\\.|[^"\\])*")/)?.[1];
+  const audio = meta.match(/"audio":(\[[^\]]*\])/)?.[1];
+  // Exclude navigation and breadcrumbs from the lesson's references.
+  const body = html.split('<div class="body-block">')[1]?.split('</article>')[0] || '';
+  return { meta: { title: title && JSON.parse(title), audio: audio ? JSON.parse(audio) : [] }, body };
+}
+
 async function fetchContent(uri) {
-  const url = new URL(API);
-  url.searchParams.set('lang', 'eng');
-  url.searchParams.set('uri', uri);
-  const response = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error(`${response.status} resolving ${uri}`);
-  return response.json();
+  const response = await fetch(SITE + '/study' + uri + '?lang=eng');
+  if (!response.ok) throw new Error(response.status + ' resolving ' + uri);
+  return parseStudyPage(await response.text(), uri);
 }
 
 function studyLinks(value) {
@@ -192,10 +198,8 @@ function studyLinks(value) {
   return [...found];
 }
 
-async function linkedAudioForLesson(week) {
-  const lessonUri = `/manual/come-follow-me-for-home-and-church-old-testament-2026/${week.week}`;
-  const lesson = await fetchContent(lessonUri);
-  const links = studyLinks(lesson);
+async function linkedAudioForLesson(lesson) {
+  const links = studyLinks(lesson.body);
   const assets = [];
   for (const uri of links) {
     if (uri.startsWith('/scriptures/')) continue;
@@ -312,7 +316,7 @@ async function main() {
     console.warn(`No official lesson audio found for ${lessonUri}`);
   }
 
-  const linked = await linkedAudioForLesson(week);
+  const linked = await linkedAudioForLesson(lesson);
   const liahonaItems = linked.filter(item => item.liahona);
   const otherLinkedItems = linked.filter(item => !item.liahona);
 
@@ -358,5 +362,6 @@ if (require.main === module) {
 }
 
 module.exports = {
+  parseStudyPage, studyLinks,
   parseDate, weekForDate, expandReading, dayNumber, itemsThroughToday, xml, linksFromHtml,
 };

@@ -2,12 +2,10 @@
 // can be 23h apart) on UTC CI runners as well as developer machines. Set before any Date exists.
 process.env.TZ = 'America/Denver';
 
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  parseDate, weekForDate, expandReading, dayNumber, itemsThroughToday, xml, linksFromHtml,
+  parseStudyPage, studyLinks, parseDate, weekForDate, expandReading, dayNumber, itemsThroughToday, xml, linksFromHtml,
 } = require('../scripts/generate-podcast.js');
 const schedule = require('../data/cfm-2026-old-testament.json');
 
@@ -75,24 +73,26 @@ test('schedule weeks are Monday-to-Sunday, 7 days long, and contiguous', () => {
   }
 });
 
-// The workflow validates a hard-coded list of week starts. Keep it in lockstep with the
-// schedule so a schedule edit cannot silently leave weeks unvalidated.
-const workflow = fs.readFileSync(
-  path.join(__dirname, '../.github/workflows/update-podcast-feeds.yml'), 'utf8');
-const validated = workflow.match(/for d in ([0-9 -]+); do/)[1].trim().split(/\s+/);
-
-test('workflow validation list covers every schedule week from its first date onward', () => {
-  const expected = schedule.weeks.filter(w => w.start >= validated[0]).map(w => w.start);
-  assert.deepEqual(validated, expected);
-});
-
-test('validated weeks have readings the generator supports', () => {
+test('weeks from September 28 onward have readings the generator supports', () => {
   // Earlier weeks cite Pearl of Great Price books (Moses, Abraham), which are unsupported.
-  for (const w of schedule.weeks.filter(w => w.start >= validated[0])) {
+  for (const w of schedule.weeks.filter(w => w.start >= '2026-09-28')) {
     if (w.topic) {
       assert.equal(w.topic, 'christmas', `week ${w.week}: unsupported topic "${w.topic}"`);
     } else {
       assert.doesNotThrow(() => expandReading(w.reading), `week ${w.week}: ${w.reading}`);
     }
   }
+});
+
+test('study pages expose chapter audio across script chunks and only lesson body links', () => {
+  const uri = '/scriptures/ot/isa/40';
+  const audio = [{ mediaUrl: 'https://example.org/audio' }];
+  const payload = JSON.stringify({ meta: { seoTitle: 'Isaiah 40', canonicalUrl: uri + '?lang=en', audio } });
+  const chunk = value => '<script>self.__next_f.push([1,' + JSON.stringify(value) + '])</script>';
+  const html = '<a href="/study/navigation"></a><div class="body-block"><a href="/study/manual/example?lang=eng"></a></article>'
+    + chunk(payload.slice(0, -8)) + chunk(payload.slice(-8));
+  const page = parseStudyPage(html, uri);
+  assert.deepEqual(page.meta, { title: 'Isaiah 40', audio });
+  assert.deepEqual(studyLinks(page.body), ['/manual/example']);
+  assert.throws(() => parseStudyPage(html, '/scriptures/ot/isa/4'), /Missing study metadata/);
 });

@@ -14,6 +14,8 @@ not redistribute any audio files.
 
 ## Update cadence
 
+The workflow checks the schedule offline and reads official audio links from the current week’s Church study pages.
+
 A GitHub Actions workflow regenerates the feeds **weekly** (Mondays 07:15 UTC) and publishes the whole
 week's content at once. It can also be run manually (`workflow_dispatch`).
 
