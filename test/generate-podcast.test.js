@@ -92,7 +92,7 @@ test('study pages expose chapter audio across script chunks and only lesson body
   const html = '<a href="/study/navigation"></a><div class="body-block"><a href="/study/manual/example?lang=eng"></a></article>'
     + chunk(payload.slice(0, -8)) + chunk(payload.slice(-8));
   const page = parseStudyPage(html, uri);
-  assert.deepEqual(page.meta, { title: 'Isaiah 40', audio });
+  assert.deepEqual(page.meta, { title: 'Isaiah 40', audio, authors: [] });
   assert.deepEqual(studyLinks(page.body), ['/manual/example']);
   assert.throws(() => parseStudyPage(html, '/scriptures/ot/isa/4'), /Missing study metadata/);
 });
@@ -150,4 +150,90 @@ test('feed preserves older items and GUIDs, deduplicates references and is idemp
   assert.equal((newFeed.match(/<item>/g) || []).length, 2);
   assert.ok(newFeed.includes(first.mediaUrl) && newFeed.includes(second.mediaUrl));
   assert.equal(render(newFeed, [second], schedule2027.weeks[0], schedule2027.source, '2026-12-29'), newFeed);
+});
+
+
+const { episodeDescription, episodeTitle, episodeSource, enrichArchivedItem, FEED_METADATA } = require('../scripts/generate-podcast.js');
+
+test('publisher structured attribution uses only the matching metadata object', () => {
+  const uri = '/general-conference/2020/10/example';
+  const audio = [{ mediaUrl: 'https://example.org/talk.mp3' }];
+  const wrong = { meta: { canonicalUrl: '/unrelated?lang=en', structuredData: JSON.stringify({ author: { name: 'Unrelated' } }) } };
+  const right = { meta: { canonicalUrl: uri + '?lang=en', seoTitle: 'A talk', audio, structuredData: JSON.stringify({
+    mainEntity: { author: [{ name: 'Speaker & Name' }, { name: 'Speaker & Name' }, { name: 'Second Speaker' }] }
+  }) } };
+  const html = obj => '<script>self.__next_f.push([1,' + JSON.stringify(JSON.stringify(obj)) + '])</script>';
+  const result = parseStudyPage(html(wrong) + html(right), uri);
+  assert.deepEqual(result.meta, { title: 'A talk', audio, authors: ['Speaker & Name', 'Second Speaker'] });
+  right.meta.structuredData = 'not JSON';
+  assert.deepEqual(parseStudyPage(html(right), uri).meta.authors, []);
+  assert.deepEqual(parseStudyPage(html(right), uri).meta.audio, audio);
+});
+
+test('episode descriptions identify the lesson, readings, referenced talks and WEB', () => {
+  const week = schedule2027.weeks[0];
+  const cases = [
+    ['/manual/come-follow-me-for-home-and-church-new-testament-2027/01?lang=eng', 'Official Come, Follow Me lesson audio'],
+    ['/scriptures/nt/matt/1?lang=eng', 'Assigned scripture reading'],
+    ['/general-conference/2020/10/example?lang=eng', 'General conference message referenced in the lesson'],
+    ['/liahona/2027/01/example?lang=eng', 'Liahona article referenced in the lesson'],
+    ['/magazines/friend/2027/01/example?lang=eng', 'Magazine article referenced in the lesson'],
+    ['/manual/new-testament-stories/example?lang=eng', 'Audio resource referenced in the lesson']
+  ];
+  for (const [suffix, prefix] of cases) {
+    const pageUrl = 'https://www.churchofjesuschrist.org/study' + suffix;
+    const description = episodeDescription(week, { title: 'A source', pageUrl });
+    assert.ok(description.startsWith(prefix + ': A source.'), description);
+    assert.ok(description.includes('December 28–January 3 — Matthew 1; Luke 1'));
+    assert.ok(description.includes('2026-12-28 to 2027-01-03'));
+    assert.ok(description.includes(pageUrl));
+    assert.ok(!description.includes('Speaker:') && !description.includes('Author:'));
+  }
+  const web = episodeDescription(week, { title: 'Matthew 1', pageUrl: 'https://ebible.org/eng-web/MAT01.htm' });
+  assert.match(web, /Assigned Bible reading/);
+  assert.match(web, /eBible\.org/);
+  assert.equal(episodeSource('https://other.example/general-conference/2020/10/example').kind, 'resource');
+});
+
+test('conference speaker, original conference date and XML characters are preserved', () => {
+  const week = schedule2027.weeks[0];
+  const item = { title: 'Waiting & hoping', authors: ['Jeffrey R. Holland'], pageUrl: 'https://www.churchofjesuschrist.org/study/general-conference/2020/10/57holland?lang=eng&x=1', mediaUrl: 'https://example.org/talk.mp3' };
+  assert.equal(episodeTitle(item), 'Waiting & hoping — Jeffrey R. Holland');
+  assert.match(episodeDescription(week, item), /Speaker: Jeffrey R\. Holland/);
+  assert.match(episodeDescription(week, item), /October 2020 General Conference/);
+  const feed = renderFeed('', 'Show', 'Description', week, [item], schedule2027.source);
+  assert.match(feed, /<title>Waiting &amp; hoping — Jeffrey R\. Holland<\/title>/);
+  assert.match(feed, /lang=eng&amp;x=1/);
+  assert.match(feed, /<guid isPermaLink="false">https:\/\/example\.org\/talk\.mp3<\/guid>/);
+});
+
+test('legacy descriptions are enriched only when the week is known; GUID and enclosure remain byte-for-byte', () => {
+  const previous = '    <item>\n      <title>Personal Peace &amp; Hope</title>\n      <description>December 21–27 — Christmas</description>\n      <link>https://www.churchofjesuschrist.org/study/general-conference/2021/10/46cook?lang=eng</link>\n      <guid isPermaLink="false">https://example.org/old.m4a</guid>\n      <enclosure url="https://example.org/old.m4a" length="0" type="audio/mpeg"/>\n    </item>';
+  const upgraded = enrichArchivedItem(previous);
+  assert.match(upgraded, /Study week: December 21–27 — Christmas \(2026-12-21 to 2026-12-27\)/);
+  assert.match(upgraded, /October 2021 General Conference/);
+  assert.match(upgraded, /Personal Peace &amp; Hope/);
+  assert.equal(upgraded.replace(/<description>[\s\S]*?<\/description>/, ''), previous.replace(/<description>[\s\S]*?<\/description>/, ''));
+  assert.equal(enrichArchivedItem(upgraded), upgraded);
+  const unknown = previous.replace('December 21–27 — Christmas', 'Unknown date');
+  assert.equal(enrichArchivedItem(unknown), unknown);
+});
+
+test('all show titles identify Second Witness and each feed has a distinct description', () => {
+  const all = Object.values(FEED_METADATA);
+  assert.equal(all.length, 3);
+  assert.ok(all.every(m => m.title.startsWith('Second Witness — Come, Follow Me:') && /independent.*unofficial/.test(m.description)));
+  assert.equal(new Set(all.map(m => m.description)).size, 3);
+});
+
+test('descriptions include a visible, clickable original source page link and preserve the RSS link', () => {
+  const { episodeDescriptionHtml } = require('../scripts/generate-podcast.js');
+  const week = schedule2027.weeks[0];
+  const item = { title: 'A talk', authors: ['Speaker'], pageUrl: 'https://www.churchofjesuschrist.org/study/general-conference/2020/10/57holland?lang=eng&x=1', mediaUrl: 'https://example.org/talk.mp3' };
+  const html = episodeDescriptionHtml(week, item);
+  assert.ok(html.includes('<a href="' + xml(item.pageUrl) + '">' + xml(item.pageUrl) + '</a>'));
+  const rss = renderFeed('', 'Test', 'Test', week, [item], schedule2027.source);
+  assert.ok(rss.includes('<description>' + xml(html) + '</description>'));
+  assert.ok(rss.includes('<link>' + xml(item.pageUrl) + '</link>'));
+  assert.ok(!episodeDescriptionHtml(week, { ...item, pageUrl: 'javascript:bad' }).includes('<a href='));
 });

@@ -30,6 +30,12 @@ GitHub Actions (weekly) ──► scripts/generate-podcast.js ──► podcast.
 | `liahona.xml` | Same study pages | The subset of linked pages under `/general-conference/`, `/liahona/`, or `/magazines/` |
 | `web.xml` | `ebible.org/eng-web/audio/` directory listings | Chapter N is the Nth unique `.mp3` in the book's listing |
 
+## Episode metadata
+
+- Show names share Second Witness branding while distinguishing the three feeds.
+- The source page’s matching embedded metadata supplies titles, audio references, and optional structured author attribution. Descriptions combine factual source identity, assigned readings, inclusive study dates, and visible, clickable original publisher-page links (as escaped HTML in the RSS description, plus the standard item link). They do not copy source summary prose or require an LLM.
+- Archive items with known legacy weekly-only descriptions are enriched from existing RSS data without extra network requests; unavailable historical authors are omitted rather than inferred. The media URL/GUID stays unchanged, and unchanged re-runs retain the build date.
+
 ## Failure behavior
 
 - Only the current week requires live requests. Offline tests check the supported schedule and parser.
@@ -45,4 +51,5 @@ GitHub Actions (weekly) ──► scripts/generate-podcast.js ──► podcast.
 - The WEB feed excludes Joseph Smith—Matthew because the World English Bible does not contain it.
 - Schedules currently cover the 2026 and 2027 curricula; add the next schedule before its first Monday.
 - The Church study pages embed undocumented metadata that may change without notice.
+
 
