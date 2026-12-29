@@ -25,10 +25,10 @@ Expected when eBible.org denies or changes its directory listing; the workflow l
 
 1. Add a new `data/cfm-<year>-<volume>.json` from the official manual table of contents; set
    `"verified": false` until spot-checked against Gospel Library.
-2. Parameterize the manual URL and schedule path in the generator (currently hard-coded to 2026).
+2. Include exact lesson links (lesson numbering may differ from chronological order); the generator automatically discovers curriculum files and chooses the matching date range.
 3. Add any new books to `BOOKS`, `BOOK_CHAPTERS`, and, for WEB audio, the book-name map.
-4. Update the supported date range in the schedule tests and the year-specific text in README and `index.html`.
-5. Add tests, open a PR, confirm CI passes, and verify at least the first and last week locally.
+4. Check that the new curriculum starts immediately after the previous curriculum ends, even if it starts in December. Update the supported date range in tests and year-specific documentation.
+5. Add tests, open a PR, confirm CI passes, and verify at least the first and last week locally. A repeated run should not add duplicate GUIDs or change the build date when content is unchanged.
 
 ## Testing a change safely
 
@@ -38,3 +38,4 @@ node scripts/generate-podcast.js --date 2026-10-12
 git diff --stat            # inspect the feed changes
 git checkout -- podcast.xml liahona.xml web.xml
 ```
+

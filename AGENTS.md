@@ -6,7 +6,7 @@ Humans: see [README.md](README.md). This file is the single source of truth for 
 
 ## What this repo is
 
-Generates and publishes public RSS podcast feeds for the weekly *Come, Follow Me* (Old Testament 2026)
+Generates and publishes public RSS podcast feeds for the weekly *Come, Follow Me* (Old Testament 2026 and New Testament 2027)
 study. It is the public output of a separate, private "Second Witness" project.
 
 - Feeds point at **official Church-hosted audio** (and World English Bible audio from eBible.org).
@@ -20,7 +20,7 @@ study. It is the public output of a separate, private "Second Witness" project.
 | Path | Role | Hand-editable? |
 |------|------|----------------|
 | `scripts/generate-podcast.js` | Resolves audio URLs from the Church content API / eBible and writes the feeds | Yes |
-| `data/cfm-2026-old-testament.json` | Week-by-week schedule (`start`, `end`, `reading`, optional `topic`) | Yes, with care |
+| `data/cfm-<year>-<volume>.json` | Week-by-week schedule (`start`, `end`, `reading`, optional `topic`) | Yes, with care |
 | `.github/workflows/update-podcast-feeds.yml` | Weekly cron: validate remaining weeks, generate, commit feeds to `main` | Yes |
 | `podcast.xml`, `liahona.xml`, `web.xml` | **Generated output**, committed by the bot | **No** |
 | `index.html` | Static landing page linking the feeds | Yes |
@@ -56,8 +56,7 @@ Feed changes are committed only by the scheduled workflow ("Update podcast feeds
 - **Dates are local-time `Date` objects** built from `YYYY-MM-DD` (`parseDate`). Weeks run Monday–Sunday and
   `end` is inclusive. Do not switch to UTC parsing without re-validating every week boundary.
 - **Schedule edits** must keep weeks contiguous (no gaps/overlaps) and `reading` strings parseable by
-  `expandReading`. Topical weeks use `topic`; any `topic` other than `christmas` currently throws
-  ("Unsupported topical week"), so don't add one without adding generator support.
+  `expandReading`. Topical weeks use `topic` and an explicit `chapterReading` when available; unconfigured topical weeks throw.
 - **Whole-book readings** need an entry in `BOOK_CHAPTERS`; new books need entries in `BOOKS` and
   `WEB_AUDIO_BOOK_NAMES` as well.
 - **The WEB feed is best-effort.** If eBible resolution fails, `web.xml` is intentionally left untouched
@@ -69,8 +68,7 @@ Feed changes are committed only by the scheduled workflow ("Update podcast feeds
   response-shape changes as the most likely cause of CI failures.
 - `data/cfm-2026-old-testament.json` carries `"verified": false`. Spot-checking against Gospel Library is
   an open item; do not flip it without actually doing the check.
-- The workflow's "Validate remaining 2026 schedule" step hard-codes dates. If you change the schedule,
-  update that list in the same PR.
+- Check the transition between curriculum files and explicit lesson URLs in the schedule tests.
 
 ## Definition of done
 
@@ -95,3 +93,4 @@ A change is done when:
   (`NNNN-title.md`: context, decision, consequences).
 - Keep user-facing copy (README, `index.html`, feed titles/descriptions) plain and accurate about
   what the feeds are and where audio is hosted.
+

@@ -96,3 +96,58 @@ test('study pages expose chapter audio across script chunks and only lesson body
   assert.deepEqual(studyLinks(page.body), ['/manual/example']);
   assert.throws(() => parseStudyPage(html, '/scriptures/ot/isa/4'), /Missing study metadata/);
 });
+
+
+const schedule2027 = require('../data/cfm-2027-new-testament.json');
+const { lessonUriForWeek, chaptersForWeek, renderFeed } = require('../scripts/generate-podcast.js');
+
+test('curriculum rollover happens on December 28, not January 1', () => {
+  assert.equal(weekForDate(parseDate('2026-12-27')), schedule.weeks.at(-1));
+  for (const date of ['2026-12-28', '2027-01-01', '2027-01-03']) {
+    assert.equal(weekForDate(parseDate(date)), schedule2027.weeks[0]);
+  }
+  assert.equal(lessonUriForWeek(schedule2027.weeks[0]), '/manual/come-follow-me-for-home-and-church-new-testament-2027/01');
+  assert.equal(weekForDate(parseDate('2027-01-04')), schedule2027.weeks[1]);
+  assert.equal(weekForDate(parseDate('2027-12-26')), schedule2027.weeks.at(-1));
+  assert.equal(weekForDate(parseDate('2027-12-27')), undefined);
+});
+
+test('all 52 official 2027 weeks have contiguous dates, unique lesson links, and supported chapters', () => {
+  assert.equal(schedule2027.weeks.length, 52);
+  const urls = new Set();
+  let previous = parseDate(schedule.weeks.at(-1).end);
+  for (const week of schedule2027.weeks) {
+    const start = parseDate(week.start), end = parseDate(week.end);
+    assert.equal(start.getDay(), 1);
+    assert.equal(Math.round((end - start) / 86400000), 6);
+    assert.equal(Math.round((start - previous) / 86400000), 1);
+    const uri = lessonUriForWeek(week);
+    assert.ok(!urls.has(uri));
+    urls.add(uri);
+    assert.ok(chaptersForWeek(week).length > 0, week.label);
+    previous = end;
+  }
+  assert.match(lessonUriForWeek(weekForDate(parseDate('2027-03-22'))), /\/14$/);
+  assert.match(lessonUriForWeek(weekForDate(parseDate('2027-03-29'))), /\/13$/);
+});
+
+test('2027 chapter mappings cover combined numbered books, Joseph Smith—Matthew and special weeks', () => {
+  assert.deepEqual(expandReading('Matthew 1; Luke 1'), [{ book: 'Matthew', chapter: 1 }, { book: 'Luke', chapter: 1 }]);
+  assert.equal(expandReading('1 and 2 Thessalonians').length, 8);
+  assert.equal(expandReading('1–3 John; Jude').length, 8);
+  assert.deepEqual(expandReading('Joseph Smith—Matthew 1'), [{ book: 'Joseph Smith—Matthew', chapter: 1 }]);
+  assert.equal(expandReading('Revelation').length, 22);
+  assert.ok(chaptersForWeek(weekForDate(parseDate('2027-03-22'))).some(c => c.book === 'Matthew' && c.chapter === 28));
+  assert.ok(chaptersForWeek(schedule2027.weeks.at(-1)).some(c => c.book === 'Luke' && c.chapter === 2));
+});
+
+test('feed preserves older items and GUIDs, deduplicates references and is idempotent', () => {
+  const first = { title: 'Old episode', mediaUrl: 'https://example.org/old.mp3', pageUrl: 'https://example.org/old' };
+  const second = { title: 'New episode', mediaUrl: 'https://example.org/new.mp3', pageUrl: 'https://example.org/new' };
+  const render = (previous, items, week, source, day) => renderFeed(previous, 'Test', 'Test', week, items, source, parseDate(day));
+  const old = render('', [first], schedule.weeks.at(-1), schedule.source, '2026-12-21');
+  const newFeed = render(old, [second, second], schedule2027.weeks[0], schedule2027.source, '2026-12-28');
+  assert.equal((newFeed.match(/<item>/g) || []).length, 2);
+  assert.ok(newFeed.includes(first.mediaUrl) && newFeed.includes(second.mediaUrl));
+  assert.equal(render(newFeed, [second], schedule2027.weeks[0], schedule2027.source, '2026-12-29'), newFeed);
+});

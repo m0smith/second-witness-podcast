@@ -10,7 +10,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const SCHEDULE = require(path.join(ROOT, 'data/cfm-2026-old-testament.json'));
+const SCHEDULES = fs.readdirSync(path.join(ROOT, 'data'))
+  .filter(name => /^cfm-\d{4}-.+\.json$/.test(name))
+  .sort()
+  .map(name => require(path.join(ROOT, 'data', name)));
 const SITE = 'https://www.churchofjesuschrist.org';
 const WEB_AUDIO_INDEX = 'https://ebible.org/eng-web/audio/';
 const WEB_TEXT_BASE = 'https://ebible.org/eng-web/';
@@ -24,7 +27,34 @@ const WEB_AUDIO_BOOK_NAMES = {
   Lamentations:'Lamentations', Ezekiel:'Ezekiel', Daniel:'Daniel', Hosea:'Hosea',
   Joel:'Joel', Amos:'Amos', Obadiah:'Obadiah', Jonah:'Jonah', Micah:'Micah',
   Nahum:'Nahum', Habakkuk:'Habakkuk', Zephaniah:'Zephaniah', Haggai:'Haggai',
-  Zechariah:'Zechariah', Malachi:'Malachi'
+  Zechariah:'Zechariah', Malachi:'Malachi',
+  'Matthew': 'Matthew',
+  'Mark': 'Mark',
+  'Luke': 'Luke',
+  'John': 'John',
+  'Acts': 'Acts',
+  'Romans': 'Romans',
+  '1 Corinthians': 'First Corinthians',
+  '2 Corinthians': 'Second Corinthians',
+  'Galatians': 'Galatians',
+  'Ephesians': 'Ephesians',
+  'Philippians': 'Philippians',
+  'Colossians': 'Colossians',
+  '1 Thessalonians': 'First Thessalonians',
+  '2 Thessalonians': 'Second Thessalonians',
+  '1 Timothy': 'First Timothy',
+  '2 Timothy': 'Second Timothy',
+  'Titus': 'Titus',
+  'Philemon': 'Philemon',
+  'Hebrews': 'Hebrews',
+  'James': 'James',
+  '1 Peter': 'First Peter',
+  '2 Peter': 'Second Peter',
+  '1 John': 'First John',
+  '2 John': 'Second John',
+  '3 John': 'Third John',
+  'Jude': 'Jude',
+  'Revelation': 'Revelations',
 };
 
 const BOOK_CHAPTERS = {
@@ -35,6 +65,34 @@ const BOOK_CHAPTERS = {
   Ecclesiastes: 12, Isaiah: 66, Jeremiah: 52, Lamentations: 5, Ezekiel: 48,
   Daniel: 12, Hosea: 14, Joel: 3, Amos: 9, Obadiah: 1, Jonah: 4, Micah: 7,
   Nahum: 3, Habakkuk: 3, Zephaniah: 3, Haggai: 2, Zechariah: 14, Malachi: 4,
+  'Matthew': 28,
+  'Mark': 16,
+  'Luke': 24,
+  'John': 21,
+  'Acts': 28,
+  'Romans': 16,
+  '1 Corinthians': 16,
+  '2 Corinthians': 13,
+  'Galatians': 6,
+  'Ephesians': 6,
+  'Philippians': 4,
+  'Colossians': 4,
+  '1 Thessalonians': 5,
+  '2 Thessalonians': 3,
+  '1 Timothy': 6,
+  '2 Timothy': 4,
+  'Titus': 3,
+  'Philemon': 1,
+  'Hebrews': 13,
+  'James': 5,
+  '1 Peter': 5,
+  '2 Peter': 3,
+  '1 John': 5,
+  '2 John': 1,
+  '3 John': 1,
+  'Jude': 1,
+  'Revelation': 22,
+  'Joseph Smith—Matthew': 1,
 };
 
 const BOOKS = {
@@ -51,6 +109,64 @@ const BOOKS = {
   Jonah: ['jonah', 'ot'], Micah: ['micah', 'ot'], Nahum: ['nahum', 'ot'],
   Habakkuk: ['hab', 'ot'], Zephaniah: ['zeph', 'ot'], Haggai: ['hag', 'ot'],
   Zechariah: ['zech', 'ot'], Malachi: ['mal', 'ot'],
+  'Matthew': ['matt', 'nt'],
+  'Mark': ['mark', 'nt'],
+  'Luke': ['luke', 'nt'],
+  'John': ['john', 'nt'],
+  'Acts': ['acts', 'nt'],
+  'Romans': ['rom', 'nt'],
+  '1 Corinthians': ['1-cor', 'nt'],
+  '2 Corinthians': ['2-cor', 'nt'],
+  'Galatians': ['gal', 'nt'],
+  'Ephesians': ['eph', 'nt'],
+  'Philippians': ['philip', 'nt'],
+  'Colossians': ['col', 'nt'],
+  '1 Thessalonians': ['1-thes', 'nt'],
+  '2 Thessalonians': ['2-thes', 'nt'],
+  '1 Timothy': ['1-tim', 'nt'],
+  '2 Timothy': ['2-tim', 'nt'],
+  'Titus': ['titus', 'nt'],
+  'Philemon': ['philem', 'nt'],
+  'Hebrews': ['heb', 'nt'],
+  'James': ['james', 'nt'],
+  '1 Peter': ['1-pet', 'nt'],
+  '2 Peter': ['2-pet', 'nt'],
+  '1 John': ['1-jn', 'nt'],
+  '2 John': ['2-jn', 'nt'],
+  '3 John': ['3-jn', 'nt'],
+  'Jude': ['jude', 'nt'],
+  'Revelation': ['rev', 'nt'],
+  'Joseph Smith—Matthew': ['js-m', 'pgp'],
+};
+
+const WEB_TEXT_CODES = {
+  'Matthew': 'MAT',
+  'Mark': 'MRK',
+  'Luke': 'LUK',
+  'John': 'JHN',
+  'Acts': 'ACT',
+  'Romans': 'ROM',
+  '1 Corinthians': '1CO',
+  '2 Corinthians': '2CO',
+  'Galatians': 'GAL',
+  'Ephesians': 'EPH',
+  'Philippians': 'PHP',
+  'Colossians': 'COL',
+  '1 Thessalonians': '1TH',
+  '2 Thessalonians': '2TH',
+  '1 Timothy': '1TI',
+  '2 Timothy': '2TI',
+  'Titus': 'TIT',
+  'Philemon': 'PHM',
+  'Hebrews': 'HEB',
+  'James': 'JAS',
+  '1 Peter': '1PE',
+  '2 Peter': '2PE',
+  '1 John': '1JN',
+  '2 John': '2JN',
+  '3 John': '3JN',
+  'Jude': 'JUD',
+  'Revelation': 'REV',
 };
 
 function parseDate(value) {
@@ -60,15 +176,23 @@ function parseDate(value) {
 
 function weekForDate(date) {
   const t = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  return SCHEDULE.weeks.find(w => t >= parseDate(w.start).getTime() && t <= parseDate(w.end).getTime());
+  return SCHEDULES.flatMap(schedule => schedule.weeks)
+    .find(w => t >= parseDate(w.start).getTime() && t <= parseDate(w.end).getTime());
+}
+
+function lessonUriForWeek(week) {
+  const schedule = SCHEDULES.find(s => s.weeks.includes(week));
+  return week.lessonUri || new URL(schedule.source).pathname.replace(/^\/study/, '') + '/' + week.week;
 }
 
 function expandReading(reading) {
+  reading = reading.replace(/1 and 2 ([A-Za-z]+)/g, '1 $1; 2 $1')
+    .replace(/1[–-]3 John/g, '1 John; 2 John; 3 John');
   const result = [];
   let currentBook = null;
   for (const raw of reading.split(';')) {
     const part = raw.trim();
-    const match = part.match(/^((?:[1-2] )?[A-Za-z]+(?: [A-Za-z]+)*)\s+(\d+(?:[–-]\d+)?)$/);
+    const match = part.match(/^(.+?)\s+(\d+(?:[–-]\d+)?)$/);
     const continuation = part.match(/^(\d+(?:[–-]\d+)?)$/);
     let spec;
     if (match) {
@@ -156,7 +280,7 @@ async function resolveWebAudio({ book, chapter }) {
   if (!item) throw new Error(`No WEB audio URL found for ${book} ${chapter}`);
 
   const bookInfo = BOOKS[book];
-  const abbreviation = Array.isArray(bookInfo) ? bookInfo[0] : bookInfo;
+  const abbreviation = WEB_TEXT_CODES[book] || (Array.isArray(bookInfo) ? bookInfo[0] : bookInfo);
   return {
     mediaUrl: item.href,
     pageUrl: abbreviation ? `${WEB_TEXT_BASE}${String(abbreviation).toUpperCase()}${String(chapter).padStart(2,'0')}.htm` : WEB_AUDIO_INDEX
@@ -235,50 +359,63 @@ function itemsThroughToday(items, week, now) {
   return items.slice(0, count);
 }
 
-function writeFeed(filename, title, description, week, items) {
-  const rssItems = items.map(item => `    <item>
+function renderFeed(previous, title, description, week, items, source, now = new Date()) {
+  // Keep GUIDs stable and keep previously published items accessible. A repeated
+  // resource is listed once, with the newest week's description.
+  const currentItems = items.map(item => `    <item>
       <title>${xml(item.title)}</title>
       <description>${xml(week.label)} — ${xml(week.reading)}</description>
       <link>${xml(item.pageUrl)}</link>
       <guid isPermaLink="false">${xml(item.mediaUrl)}</guid>
       <enclosure url="${xml(item.mediaUrl)}" length="0" type="audio/mpeg"/>
-    </item>`).join('\n');
+    </item>`);
+  const guid = item => item.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1];
+  const seen = new Set();
+  const rssItems = [...currentItems, ...(previous.match(/    <item>[\s\S]*?<\/item>/g) || [])]
+    .filter(item => { const id = guid(item); if (!id || seen.has(id)) return false; seen.add(id); return true; })
+    .join('\n');
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
     <title>${xml(title)}</title>
-    <link>${xml(SCHEDULE.source)}</link>
+    <link>${xml(source)}</link>
     <description>${xml(description)}</description>
     <language>en-us</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <lastBuildDate>${now.toUTCString()}</lastBuildDate>
 ${rssItems}
   </channel></rss>\n`;
-  const outDir = ROOT;
-  fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, filename), rss);
+  // Preserve the previous build date when nothing else changed.
+  const withoutBuildDate = value => value.replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/, '');
+  return withoutBuildDate(rss) === withoutBuildDate(previous) ? previous : rss;
+}
+
+function writeFeed(filename, title, description, week, items) {
+  const filepath = path.join(ROOT, filename);
+  const previous = fs.existsSync(filepath) ? fs.readFileSync(filepath, 'utf8') : '';
+  const source = SCHEDULES.find(s => s.weeks.includes(week)).source;
+  fs.writeFileSync(filepath, renderFeed(previous, title, description, week, items, source));
+}
+
+function chaptersForWeek(week) {
+  if (week.chapterReading) return expandReading(week.chapterReading);
+  if (week.topic === 'christmas') return [
+    { book: 'Psalms', chapter: 35 },
+    { book: 'Isaiah', chapter: 25 },
+    { book: 'Isaiah', chapter: 44 },
+    { book: 'Isaiah', chapter: 51 },
+    { book: 'Zephaniah', chapter: 3 },
+    { book: 'Isaiah', chapter: 53 },
+    { book: 'Hosea', chapter: 13 },
+  ];
+  if (week.topic) throw new Error(`Unsupported topical week: "${week.reading}".`);
+  return expandReading(week.reading);
 }
 
 async function main() {
   const dateArg = process.argv.indexOf('--date');
   const date = dateArg >= 0 ? parseDate(process.argv[dateArg + 1]) : new Date();
   const week = weekForDate(date);
-  if (!week) throw new Error('No 2026 Come, Follow Me week found for that date.');
-  let chapters;
-  if (week.topic === 'christmas') {
-    // Core Old Testament passages explicitly suggested in the 2026 Christmas lesson.
-    chapters = [
-      { book: 'Psalms', chapter: 35 },
-      { book: 'Isaiah', chapter: 25 },
-      { book: 'Isaiah', chapter: 44 },
-      { book: 'Isaiah', chapter: 51 },
-      { book: 'Zephaniah', chapter: 3 },
-      { book: 'Isaiah', chapter: 53 },
-      { book: 'Hosea', chapter: 13 },
-    ];
-  } else if (week.topic) {
-    throw new Error(`Unsupported topical week: "${week.reading}".`);
-  } else {
-    chapters = expandReading(week.reading);
-  }
+  if (!week) throw new Error('No Come, Follow Me curriculum week found for that date.');
+  const chapters = chaptersForWeek(week);
   const scriptureItems = [];
   for (const chapter of chapters) {
     const media = await resolveAudio(chapter);
@@ -290,7 +427,8 @@ async function main() {
   }
 
   const webItems = [];
-  for (const chapter of chapters) {
+  const webChapters = chapters.filter(chapter => BOOKS[chapter.book][1] !== 'pgp');
+  for (const chapter of webChapters) {
     try {
       const media = await resolveWebAudio(chapter);
       webItems.push({ title: `${chapter.book} ${chapter.chapter} — World English Bible`, ...media });
@@ -304,7 +442,7 @@ async function main() {
   // The lesson itself is part of the complete feed, not merely the resources
   // it links to. Church study content exposes an official audio rendition when
   // one is available.
-  const lessonUri = `/manual/come-follow-me-for-home-and-church-old-testament-2026/${week.week}`;
+  const lessonUri = lessonUriForWeek(week);
   const lesson = await fetchContent(lessonUri);
   const lessonMediaUrl = (lesson?.meta?.audio || []).map(a => a.mediaUrl).find(Boolean);
   const lessonItems = lessonMediaUrl ? [{
@@ -318,7 +456,6 @@ async function main() {
 
   const linked = await linkedAudioForLesson(lesson);
   const liahonaItems = linked.filter(item => item.liahona);
-  const otherLinkedItems = linked.filter(item => !item.liahona);
 
   // Publish the complete week's content in one batch. The workflow runs once
   // per week, so subscribers see the lesson and all available resources at once.
@@ -334,7 +471,7 @@ async function main() {
     week,
     visibleAllItems
   );
-  if (webItems.length === chapters.length) writeFeed(
+  if (webItems.length && webItems.length === webChapters.length) writeFeed(
     'web.xml',
     'Come, Follow Me — World English Bible',
     'Weekly Come, Follow Me readings in the public-domain World English Bible.',
@@ -362,6 +499,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  parseStudyPage, studyLinks,
+  parseStudyPage, studyLinks, lessonUriForWeek, chaptersForWeek, renderFeed,
   parseDate, weekForDate, expandReading, dayNumber, itemsThroughToday, xml, linksFromHtml,
 };
+
