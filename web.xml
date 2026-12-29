@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
     <title>Come, Follow Me — World English Bible</title>
-    <link>https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-old-testament-2026?lang=eng</link>
+    <link>https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-new-testament-2027?lang=eng</link>
     <description>Weekly Come, Follow Me readings in the public-domain World English Bible.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 16:49:54 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 13:37:42 GMT</lastBuildDate>
+    <item>
+      <title>Matthew 1 — World English Bible</title>
+      <description>December 28–January 3 — Matthew 1; Luke 1</description>
+      <link>https://ebible.org/eng-web/MAT01.htm</link>
+      <guid isPermaLink="false">https://ebible.org/eng-web/audio/40_Matthew/01%200929%20Matthew-Chapter%20One.mp3</guid>
+      <enclosure url="https://ebible.org/eng-web/audio/40_Matthew/01%200929%20Matthew-Chapter%20One.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Luke 1 — World English Bible</title>
+      <description>December 28–January 3 — Matthew 1; Luke 1</description>
+      <link>https://ebible.org/eng-web/LUK01.htm</link>
+      <guid isPermaLink="false">https://ebible.org/eng-web/audio/42_Luke/01%200973%20Luke-Chapter%20One.mp3</guid>
+      <enclosure url="https://ebible.org/eng-web/audio/42_Luke/01%200973%20Luke-Chapter%20One.mp3" length="0" type="audio/mpeg"/>
+    </item>
     <item>
       <title>Psalms 35 — World English Bible</title>
       <description>December 21–27 — Christmas</description>
