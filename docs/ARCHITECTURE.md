@@ -3,7 +3,7 @@
 ## Overview
 
 ```
-data/cfm-2026-old-testament.json ──┐
+data/cfm-<year>-<volume>.json ──┐
                                    ▼
 GitHub Actions (weekly) ──► scripts/generate-podcast.js ──► podcast.xml / liahona.xml / web.xml
                                    │                              │
@@ -13,10 +13,10 @@ GitHub Actions (weekly) ──► scripts/generate-podcast.js ──► podcast.
 
 ## Components
 
-- **Schedule** (`data/cfm-2026-old-testament.json`): one entry per week with inclusive `start`/`end`
-  (Monday–Sunday), a `label`, a `reading` string, and optional `topic` for non-chapter weeks.
+- **Schedule** (`data/cfm-<year>-<volume>.json`): one entry per week with inclusive `start`/`end`
+  (Monday–Sunday), a `label`, a `reading` string, and optional `topic`, `chapterReading`, and explicit `lessonUri`. The active schedule is selected by inclusive lesson dates, not the calendar year.
 - **Generator** (`scripts/generate-podcast.js`): picks the week for a date, expands `reading` into
-  chapters, resolves an audio URL per chapter, and writes three RSS 2.0 files to the repo root.
+  chapters, resolves an audio URL per chapter, and writes three RSS 2.0 files to the repo root. Previous entries are retained by stable media URL/GUID; unchanged reruns preserve the build date.
   Exports its pure helpers for testing; only runs `main()` when executed directly.
 - **Workflow** (`update-podcast-feeds.yml`): checks the schedule offline, generates
   the current week, and commits changed feeds to `main`.
@@ -40,7 +40,9 @@ GitHub Actions (weekly) ──► scripts/generate-podcast.js ──► podcast.
 ## Known limitations
 
 - Pearl of Great Price readings (Moses, Abraham) are not supported; those weeks are all in the past.
-- Topical weeks other than `christmas` are unsupported and throw.
+- 2027 Easter and Christmas have explicit Bible chapter selections from the official lessons. Earlier unsupported topical weeks still throw.
 - `enclosure length` is always `0` because file sizes are not fetched.
-- The schedule and manual URL are specific to 2026.
+- The WEB feed excludes Joseph Smith—Matthew because the World English Bible does not contain it.
+- Schedules currently cover the 2026 and 2027 curricula; add the next schedule before its first Monday.
 - The Church study pages embed undocumented metadata that may change without notice.
+

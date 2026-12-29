@@ -1,0 +1,483 @@
+{
+  "year": 2027,
+  "volume": "New Testament",
+  "manual": "Come, Follow Me—For Home and Church: New Testament 2027",
+  "source": "https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-new-testament-2027?lang=eng",
+  "extractedOn": "2026-12-29",
+  "verified": true,
+  "note": "All dates, readings and lesson links checked against official table of contents; topical chapter selections are the Bible passages linked in each holiday lesson.",
+  "weeks": [
+    {
+      "week": 1,
+      "start": "2026-12-28",
+      "end": "2027-01-03",
+      "label": "December 28–January 3",
+      "title": "Be It unto Me According to Thy Word",
+      "reading": "Matthew 1; Luke 1",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/01"
+    },
+    {
+      "week": 2,
+      "start": "2027-01-04",
+      "end": "2027-01-10",
+      "label": "January 4–10",
+      "title": "We Have Come to Worship Him",
+      "reading": "Matthew 2; Luke 2",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/02"
+    },
+    {
+      "week": 3,
+      "start": "2027-01-11",
+      "end": "2027-01-17",
+      "label": "January 11–17",
+      "title": "We Have Found the Messiah",
+      "reading": "John 1",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/03"
+    },
+    {
+      "week": 4,
+      "start": "2027-01-18",
+      "end": "2027-01-24",
+      "label": "January 18–24",
+      "title": "Prepare Ye the Way of the Lord",
+      "reading": "Matthew 3; Mark 1; Luke 3",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/04"
+    },
+    {
+      "week": 5,
+      "start": "2027-01-25",
+      "end": "2027-01-31",
+      "label": "January 25–31",
+      "title": "The Spirit of the Lord Is upon Me",
+      "reading": "Matthew 4; Luke 4–5",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/05"
+    },
+    {
+      "week": 6,
+      "start": "2027-02-01",
+      "end": "2027-02-07",
+      "label": "February 1–7",
+      "title": "Ye Must Be Born Again",
+      "reading": "John 2–4",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/06"
+    },
+    {
+      "week": 7,
+      "start": "2027-02-08",
+      "end": "2027-02-14",
+      "label": "February 8–14",
+      "title": "Blessed Are Ye",
+      "reading": "Matthew 5; Luke 6",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/07"
+    },
+    {
+      "week": 8,
+      "start": "2027-02-15",
+      "end": "2027-02-21",
+      "label": "February 15–21",
+      "title": "He Taught Them as One Having Authority",
+      "reading": "Matthew 6–7",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/08"
+    },
+    {
+      "week": 9,
+      "start": "2027-02-22",
+      "end": "2027-02-28",
+      "label": "February 22–28",
+      "title": "Thy Faith Hath Saved Thee",
+      "reading": "Matthew 8; Mark 2–4; Luke 7",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/09"
+    },
+    {
+      "week": 10,
+      "start": "2027-03-01",
+      "end": "2027-03-07",
+      "label": "March 1–7",
+      "title": "These Twelve Jesus Sent Forth",
+      "reading": "Matthew 9–10; Mark 5; Luke 9",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/10"
+    },
+    {
+      "week": 11,
+      "start": "2027-03-08",
+      "end": "2027-03-14",
+      "label": "March 8–14",
+      "title": "I Will Give You Rest",
+      "reading": "Matthew 11–12; Luke 11",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/11"
+    },
+    {
+      "week": 12,
+      "start": "2027-03-15",
+      "end": "2027-03-21",
+      "label": "March 15–21",
+      "title": "What Is the Kingdom of God Like?",
+      "reading": "Matthew 13; Luke 8; 13",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/12"
+    },
+    {
+      "week": 13,
+      "start": "2027-03-22",
+      "end": "2027-03-28",
+      "label": "March 22–28",
+      "title": "O Grave, Where Is Thy Victory?",
+      "reading": "Easter Week",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/14",
+      "topic": "easter",
+      "chapterReading": "Matthew 21–22; 25–28; Mark 11; 14; Luke 19; 22–24; John 12; 19–20; 1 Peter 3"
+    },
+    {
+      "week": 14,
+      "start": "2027-03-29",
+      "end": "2027-04-04",
+      "label": "March 29–April 4",
+      "title": "Be Not Afraid",
+      "reading": "Matthew 14; Mark 6; John 5–6",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/13"
+    },
+    {
+      "week": 15,
+      "start": "2027-04-05",
+      "end": "2027-04-11",
+      "label": "April 5–11",
+      "title": "Thou Art the Christ",
+      "reading": "Matthew 15–17; Mark 7–9",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/15"
+    },
+    {
+      "week": 16,
+      "start": "2027-04-12",
+      "end": "2027-04-18",
+      "label": "April 12–18",
+      "title": "What Shall I Do to Inherit Eternal Life?",
+      "reading": "Matthew 18; Luke 10",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/16"
+    },
+    {
+      "week": 17,
+      "start": "2027-04-19",
+      "end": "2027-04-25",
+      "label": "April 19–25",
+      "title": "I Am the Good Shepherd",
+      "reading": "John 7–10",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/17"
+    },
+    {
+      "week": 18,
+      "start": "2027-04-26",
+      "end": "2027-05-02",
+      "label": "April 26–May 2",
+      "title": "Rejoice with Me; for I Have Found My Sheep Which Was Lost",
+      "reading": "Luke 12–17; John 11",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/18"
+    },
+    {
+      "week": 19,
+      "start": "2027-05-03",
+      "end": "2027-05-09",
+      "label": "May 3–9",
+      "title": "What Lack I Yet?",
+      "reading": "Matthew 19–20; Mark 10; Luke 18",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/19"
+    },
+    {
+      "week": 20,
+      "start": "2027-05-10",
+      "end": "2027-05-16",
+      "label": "May 10–16",
+      "title": "Behold, Thy King Cometh",
+      "reading": "Matthew 21–23; Mark 11; Luke 19–20; John 12",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/20"
+    },
+    {
+      "week": 21,
+      "start": "2027-05-17",
+      "end": "2027-05-23",
+      "label": "May 17–23",
+      "title": "The Son of Man Shall Come",
+      "reading": "Joseph Smith—Matthew 1; Matthew 24–25; Mark 12–13; Luke 21",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/21"
+    },
+    {
+      "week": 22,
+      "start": "2027-05-24",
+      "end": "2027-05-30",
+      "label": "May 24–30",
+      "title": "In Remembrance",
+      "reading": "Matthew 26; Mark 14; John 13",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/22"
+    },
+    {
+      "week": 23,
+      "start": "2027-05-31",
+      "end": "2027-06-06",
+      "label": "May 31–June 6",
+      "title": "Continue Ye in My Love",
+      "reading": "John 14–17",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/23"
+    },
+    {
+      "week": 24,
+      "start": "2027-06-07",
+      "end": "2027-06-13",
+      "label": "June 7–13",
+      "title": "Not My Will, but Thine, Be Done",
+      "reading": "Luke 22; John 18",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/24"
+    },
+    {
+      "week": 25,
+      "start": "2027-06-14",
+      "end": "2027-06-20",
+      "label": "June 14–20",
+      "title": "It Is Finished",
+      "reading": "Matthew 27; Mark 15; Luke 23; John 19",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/25"
+    },
+    {
+      "week": 26,
+      "start": "2027-06-21",
+      "end": "2027-06-27",
+      "label": "June 21–27",
+      "title": "He Is Risen",
+      "reading": "Matthew 28; Mark 16; Luke 24; John 20–21",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/26"
+    },
+    {
+      "week": 27,
+      "start": "2027-06-28",
+      "end": "2027-07-04",
+      "label": "June 28–July 4",
+      "title": "Ye Shall Be Witnesses unto Me",
+      "reading": "Acts 1–5",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/27"
+    },
+    {
+      "week": 28,
+      "start": "2027-07-05",
+      "end": "2027-07-11",
+      "label": "July 5–11",
+      "title": "What Wilt Thou Have Me to Do?",
+      "reading": "Acts 6–9",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/28"
+    },
+    {
+      "week": 29,
+      "start": "2027-07-12",
+      "end": "2027-07-18",
+      "label": "July 12–18",
+      "title": "The Word of God Grew and Multiplied",
+      "reading": "Acts 10–15",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/29"
+    },
+    {
+      "week": 30,
+      "start": "2027-07-19",
+      "end": "2027-07-25",
+      "label": "July 19–25",
+      "title": "The Lord Had Called Us for to Preach the Gospel",
+      "reading": "Acts 16–21",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/30"
+    },
+    {
+      "week": 31,
+      "start": "2027-07-26",
+      "end": "2027-08-01",
+      "label": "July 26–August 1",
+      "title": "Be of Good Cheer … : Thou Hast Testified of Me",
+      "reading": "Acts 22–28",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/31"
+    },
+    {
+      "week": 32,
+      "start": "2027-08-02",
+      "end": "2027-08-08",
+      "label": "August 2–8",
+      "title": "The Power of God unto Salvation",
+      "reading": "Romans 1–6",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/32"
+    },
+    {
+      "week": 33,
+      "start": "2027-08-09",
+      "end": "2027-08-15",
+      "label": "August 9–15",
+      "title": "Overcome Evil with Good",
+      "reading": "Romans 7–16",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/33"
+    },
+    {
+      "week": 34,
+      "start": "2027-08-16",
+      "end": "2027-08-22",
+      "label": "August 16–22",
+      "title": "Be Perfectly Joined Together",
+      "reading": "1 Corinthians 1–7",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/34"
+    },
+    {
+      "week": 35,
+      "start": "2027-08-23",
+      "end": "2027-08-29",
+      "label": "August 23–29",
+      "title": "Ye Are the Body of Christ",
+      "reading": "1 Corinthians 8–13",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/35"
+    },
+    {
+      "week": 36,
+      "start": "2027-08-30",
+      "end": "2027-09-05",
+      "label": "August 30–September 5",
+      "title": "In Christ Shall All Be Made Alive",
+      "reading": "1 Corinthians 14–16",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/36"
+    },
+    {
+      "week": 37,
+      "start": "2027-09-06",
+      "end": "2027-09-12",
+      "label": "September 6–12",
+      "title": "Be Ye Reconciled to God",
+      "reading": "2 Corinthians 1–7",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/37"
+    },
+    {
+      "week": 38,
+      "start": "2027-09-13",
+      "end": "2027-09-19",
+      "label": "September 13–19",
+      "title": "God Loveth a Cheerful Giver",
+      "reading": "2 Corinthians 8–13",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/38"
+    },
+    {
+      "week": 39,
+      "start": "2027-09-20",
+      "end": "2027-09-26",
+      "label": "September 20–26",
+      "title": "Walk in the Spirit",
+      "reading": "Galatians",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/39"
+    },
+    {
+      "week": 40,
+      "start": "2027-09-27",
+      "end": "2027-10-03",
+      "label": "September 27–October 3",
+      "title": "Gather Together in One All Things in Christ",
+      "reading": "Ephesians",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/40"
+    },
+    {
+      "week": 41,
+      "start": "2027-10-04",
+      "end": "2027-10-10",
+      "label": "October 4–10",
+      "title": "I Can Do All Things through Christ Which Strengtheneth Me",
+      "reading": "Philippians; Colossians",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/41"
+    },
+    {
+      "week": 42,
+      "start": "2027-10-11",
+      "end": "2027-10-17",
+      "label": "October 11–17",
+      "title": "Perfect That Which Is Lacking in Your Faith",
+      "reading": "1 and 2 Thessalonians",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/42"
+    },
+    {
+      "week": 43,
+      "start": "2027-10-18",
+      "end": "2027-10-24",
+      "label": "October 18–24",
+      "title": "Be Thou an Example of the Believers",
+      "reading": "1 and 2 Timothy; Titus; Philemon",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/43"
+    },
+    {
+      "week": 44,
+      "start": "2027-10-25",
+      "end": "2027-10-31",
+      "label": "October 25–31",
+      "title": "Come Boldly unto the Throne of Grace",
+      "reading": "Hebrews 1–6",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/44"
+    },
+    {
+      "week": 45,
+      "start": "2027-11-01",
+      "end": "2027-11-07",
+      "label": "November 1–7",
+      "title": "An High Priest of Good Things to Come",
+      "reading": "Hebrews 7–13",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/45"
+    },
+    {
+      "week": 46,
+      "start": "2027-11-08",
+      "end": "2027-11-14",
+      "label": "November 8–14",
+      "title": "Be Ye Doers of the Word, and Not Hearers Only",
+      "reading": "James",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/46"
+    },
+    {
+      "week": 47,
+      "start": "2027-11-15",
+      "end": "2027-11-21",
+      "label": "November 15–21",
+      "title": "Rejoice with Joy Unspeakable and Full of Glory",
+      "reading": "1 and 2 Peter",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/47"
+    },
+    {
+      "week": 48,
+      "start": "2027-11-22",
+      "end": "2027-11-28",
+      "label": "November 22–28",
+      "title": "God Is Love",
+      "reading": "1–3 John; Jude",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/48"
+    },
+    {
+      "week": 49,
+      "start": "2027-11-29",
+      "end": "2027-12-05",
+      "label": "November 29–December 5",
+      "title": "Glory, and Power, Be unto … the Lamb for Ever",
+      "reading": "Revelation 1–5",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/49"
+    },
+    {
+      "week": 50,
+      "start": "2027-12-06",
+      "end": "2027-12-12",
+      "label": "December 6–12",
+      "title": "They Overcame … by the Blood of the Lamb",
+      "reading": "Revelation 6–14",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/50"
+    },
+    {
+      "week": 51,
+      "start": "2027-12-13",
+      "end": "2027-12-19",
+      "label": "December 13–19",
+      "title": "He That Overcometh Shall Inherit All Things",
+      "reading": "Revelation 15–22",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/51"
+    },
+    {
+      "week": 52,
+      "start": "2027-12-20",
+      "end": "2027-12-26",
+      "label": "December 20–26",
+      "title": "Good Tidings of Great Joy",
+      "reading": "Christmas",
+      "lessonUri": "/manual/come-follow-me-for-home-and-church-new-testament-2027/52",
+      "topic": "christmas",
+      "chapterReading": "Isaiah 7; 9; Micah 5; Zechariah 9; 12; Matthew 1–2; Luke 1–2; John 3; 17; Hebrews 2; 1 Corinthians 15; Colossians 1; 1 Peter 2"
+    }
+  ]
+}
