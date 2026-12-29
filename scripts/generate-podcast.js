@@ -292,19 +292,55 @@ function xml(s) {
 }
 
 
+// Locate a complete JSON object rather than allowing optional fields to leak
+// from a different metadata object elsewhere in the streamed page.
+function jsonObjectAt(text, start) {
+  let depth = 0, quoted = false, escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) {
+      try { return JSON.parse(text.slice(start, i + 1)); } catch { return null; }
+    }
+  }
+  return null;
+}
+
+function sourceAuthors(structuredData) {
+  try {
+    const parsed = typeof structuredData === 'string' ? JSON.parse(structuredData) : structuredData;
+    const author = parsed?.mainEntity?.author || parsed?.author;
+    return [...new Set([author].flat().filter(a => a && typeof a.name === 'string')
+      .map(a => a.name.trim().replace(/\s+/g, ' ')).filter(Boolean))];
+  } catch {
+    // Optional publisher metadata must never prevent audio resolution.
+    return [];
+  }
+}
+
 // Study pages stream JSON strings across multiple scripts. Decode the strings
 // without executing publisher JavaScript, then read only the page metadata.
 function parseStudyPage(html, uri) {
   const chunks = html.matchAll(/self\.__next_f\.push\(\[1,("(?:\\.|[^"\\])*")\]\)/g);
   const payload = Array.from(chunks, match => JSON.parse(match[1])).join('');
-  const meta = payload.split('"meta":{').slice(1).find(part =>
-    part.includes('"canonicalUrl":"' + uri + '?'));
+  let meta;
+  for (const match of payload.matchAll(/"meta":\s*\{/g)) {
+    const candidate = jsonObjectAt(payload, match.index + match[0].length - 1);
+    if (typeof candidate?.canonicalUrl === 'string' && candidate.canonicalUrl.split('?')[0] === uri) {
+      meta = candidate;
+      break;
+    }
+  }
   if (!meta) throw new Error('Missing study metadata for ' + uri);
-  const title = meta.match(/"seoTitle":("(?:\\.|[^"\\])*")/)?.[1];
-  const audio = meta.match(/"audio":(\[[^\]]*\])/)?.[1];
   // Exclude navigation and breadcrumbs from the lesson's references.
   const body = html.split('<div class="body-block">')[1]?.split('</article>')[0] || '';
-  return { meta: { title: title && JSON.parse(title), audio: audio ? JSON.parse(audio) : [] }, body };
+  return { meta: { title: meta.seoTitle, audio: Array.isArray(meta.audio) ? meta.audio : [],
+    authors: sourceAuthors(meta.structuredData) }, body };
 }
 
 async function fetchContent(uri) {
@@ -334,6 +370,7 @@ async function linkedAudioForLesson(lesson) {
       const title = data?.meta?.title || data?.title || uri.split('/').pop().replaceAll('-', ' ');
       assets.push({
         title,
+        authors: data.meta.authors,
         mediaUrl,
         pageUrl: `${SITE}/study${uri}?lang=eng`,
         uri,
@@ -359,19 +396,130 @@ function itemsThroughToday(items, week, now) {
   return items.slice(0, count);
 }
 
+const CHURCH_SOURCE = 'The Church of Jesus Christ of Latter-day Saints';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December'];
+const FEED_METADATA = {
+  'podcast.xml': {
+    title: 'Second Witness — Come, Follow Me: Complete Audio',
+    description: 'Study the weekly Come, Follow Me lesson by listening to the lesson audio, assigned scriptures, and available referenced resources. New weekly selections are published together. Second Witness is an independent, unofficial listening hub linking to Church-hosted audio.'
+  },
+  'liahona.xml': {
+    title: 'Second Witness — Come, Follow Me: Referenced Talks',
+    description: 'Discover the general conference messages and Liahona or other magazine articles referenced in the assigned Come, Follow Me lesson, when audio is available. Updated weekly. Second Witness is independent and unofficial; audio remains hosted by the original publisher.'
+  },
+  'web.xml': {
+    title: 'Second Witness — Come, Follow Me: World English Bible',
+    description: 'Listen to the assigned Bible chapters in the World English Bible, a public-domain translation, alongside your weekly Come, Follow Me study. Published weekly when publisher audio is available. Second Witness links to eBible.org audio and is independent and unofficial.'
+  }
+};
+
+function episodeSource(pageUrl) {
+  let url;
+  try { url = new URL(pageUrl); } catch { return { kind: 'resource', label: 'Original publisher' }; }
+  if (url.hostname === 'ebible.org' || url.hostname === 'www.ebible.org') {
+    return { kind: 'web', label: 'World English Bible (eBible.org)' };
+  }
+  if (url.hostname !== 'www.churchofjesuschrist.org' && url.hostname !== 'churchofjesuschrist.org') {
+    return { kind: 'resource', label: 'Original publisher' };
+  }
+  const uri = url.pathname.replace(/^\/study/, '');
+  if (/^\/manual\/come-follow-me-for-home-and-church-[^/]+\/[^/]+$/.test(uri)) {
+    return { kind: 'lesson', label: 'Come, Follow Me — ' + CHURCH_SOURCE };
+  }
+  if (uri.startsWith('/scriptures/')) return { kind: 'scripture', label: CHURCH_SOURCE };
+  const conference = uri.match(/^\/general-conference\/(\d{4})\/(\d{2})\//);
+  if (conference) {
+    const month = MONTHS[Number(conference[2]) - 1];
+    const edition = month ? month + ' ' + conference[1] : conference[1];
+    return { kind: 'conference', label: edition + ' General Conference — ' + CHURCH_SOURCE };
+  }
+  if (/^\/(?:liahona\/|magazines\/liahona\/)/.test(uri)) {
+    return { kind: 'liahona', label: 'Liahona — ' + CHURCH_SOURCE };
+  }
+  if (uri.includes('/magazines/')) return { kind: 'magazine', label: CHURCH_SOURCE };
+  return { kind: 'resource', label: CHURCH_SOURCE };
+}
+
+function episodeTitle(item) {
+  const title = item.title || 'Untitled resource';
+  if (episodeSource(item.pageUrl).kind !== 'conference') return title;
+  const authors = (item.authors || []).filter(name => name && !title.includes(name));
+  return authors.length ? title + ' — ' + authors.join('; ') : title;
+}
+
+function episodeDescription(week, item) {
+  const { kind, label } = episodeSource(item.pageUrl);
+  const prefix = {
+    lesson: 'Official Come, Follow Me lesson audio',
+    scripture: 'Assigned scripture reading',
+    web: 'Assigned Bible reading (World English Bible)',
+    conference: 'General conference message referenced in the lesson',
+    liahona: 'Liahona article referenced in the lesson',
+    magazine: 'Magazine article referenced in the lesson',
+    resource: 'Audio resource referenced in the lesson'
+  }[kind];
+  const title = item.title || 'Untitled resource';
+  const names = Array.isArray(item.authors) ? item.authors.filter(Boolean) : [];
+  const attribution = names.length ? (kind === 'conference' ? 'Speaker: ' : 'Author: ') + names.join('; ') + '.' : '';
+  const period = week.start && week.end ? ' (' + week.start + ' to ' + week.end + ')' : '';
+  // Factual titles, attributions and curriculum data only; no copied summary
+  // prose or generated religious commentary.
+  return [
+    prefix + ': ' + title + '.',
+    attribution,
+    'Study week: ' + week.label + ' — ' + week.reading + period + '.',
+    'Original source: ' + label + '.',
+    item.pageUrl ? 'Source: ' + item.pageUrl : ''
+  ].filter(Boolean).join('\n\n');
+}
+
+// RSS descriptions may contain escaped HTML. Keep the URL visible as the
+// anchor text as well as its destination, so clients that strip formatting
+// still have the original source URL to copy.
+function episodeDescriptionHtml(week, item) {
+  return episodeDescription(week, item).split('\n\n').map(paragraph => {
+    if (item.pageUrl && paragraph === 'Source: ' + item.pageUrl) {
+      let url;
+      try { url = new URL(item.pageUrl); } catch { /* plain text fallback */ }
+      if (url && ['https:', 'http:'].includes(url.protocol)) {
+        return '<p>Original source link: <a href="' + xml(item.pageUrl) + '">' + xml(item.pageUrl) + '</a></p>';
+      }
+    }
+    return '<p>' + xml(paragraph) + '</p>';
+  }).join('\n');
+}
+
+// Upgrade old weekly-only descriptions in place from existing public metadata.
+// If the original lesson cannot be identified unambiguously, leave it intact.
+// No historical page/audio fetches on the recurring publish path.
+function enrichArchivedItem(item) {
+  const field = tag => item.match(new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>'))?.[1];
+  const description = field('description');
+  const candidates = SCHEDULES.flatMap(s => s.weeks)
+    .filter(w => xml(w.label + ' — ' + w.reading) === description);
+  if (candidates.length !== 1) return item;
+  const decodeXml = value => value.replace(/&(?:lt|gt|amp|quot|apos);/g,
+    entity => ({ '&lt;':'<', '&gt;':'>', '&amp;':'&', '&quot;':'"', '&apos;':"'" })[entity]);
+  const title = field('title'), link = field('link');
+  if (!title || !link) return item;
+  const rich = xml(episodeDescriptionHtml(candidates[0], { title: decodeXml(title), pageUrl: decodeXml(link) }));
+  return item.replace(/<description>[\s\S]*?<\/description>/, () => '<description>' + rich + '</description>');
+}
+
 function renderFeed(previous, title, description, week, items, source, now = new Date()) {
   // Keep GUIDs stable and keep previously published items accessible. A repeated
   // resource is listed once, with the newest week's description.
   const currentItems = items.map(item => `    <item>
-      <title>${xml(item.title)}</title>
-      <description>${xml(week.label)} — ${xml(week.reading)}</description>
+      <title>${xml(episodeTitle(item))}</title>
+      <description>${xml(episodeDescriptionHtml(week, item))}</description>
       <link>${xml(item.pageUrl)}</link>
       <guid isPermaLink="false">${xml(item.mediaUrl)}</guid>
       <enclosure url="${xml(item.mediaUrl)}" length="0" type="audio/mpeg"/>
     </item>`);
   const guid = item => item.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1];
   const seen = new Set();
-  const rssItems = [...currentItems, ...(previous.match(/    <item>[\s\S]*?<\/item>/g) || [])]
+  const rssItems = [...currentItems, ...(previous.match(/    <item>[\s\S]*?<\/item>/g) || []).map(enrichArchivedItem)]
     .filter(item => { const id = guid(item); if (!id || seen.has(id)) return false; seen.add(id); return true; })
     .join('\n');
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
@@ -447,6 +595,7 @@ async function main() {
   const lessonMediaUrl = (lesson?.meta?.audio || []).map(a => a.mediaUrl).find(Boolean);
   const lessonItems = lessonMediaUrl ? [{
     title: lesson?.meta?.title || lesson?.title || `Come, Follow Me — ${week.label}`,
+    authors: lesson.meta.authors,
     mediaUrl: lessonMediaUrl,
     pageUrl: `${SITE}/study${lessonUri}?lang=eng`
   }] : [];
@@ -466,22 +615,22 @@ async function main() {
 
   writeFeed(
     'podcast.xml',
-    'Come, Follow Me — Complete Audio',
-    'The weekly Come, Follow Me lesson, assigned scriptures, and audio-capable resources referenced by the lesson.',
+    FEED_METADATA['podcast.xml'].title,
+    FEED_METADATA['podcast.xml'].description,
     week,
     visibleAllItems
   );
   if (webItems.length && webItems.length === webChapters.length) writeFeed(
     'web.xml',
-    'Come, Follow Me — World English Bible',
-    'Weekly Come, Follow Me readings in the public-domain World English Bible.',
+    FEED_METADATA['web.xml'].title,
+    FEED_METADATA['web.xml'].description,
     week,
     visibleWebItems
   );
   writeFeed(
     'liahona.xml',
-    'Come, Follow Me — Referenced Liahona',
-    'Audio editions of Liahona/general conference messages referenced by the weekly Come, Follow Me lesson.',
+    FEED_METADATA['liahona.xml'].title,
+    FEED_METADATA['liahona.xml'].description,
     week,
     visibleLiahonaItems
   );
@@ -500,6 +649,8 @@ if (require.main === module) {
 
 module.exports = {
   parseStudyPage, studyLinks, lessonUriForWeek, chaptersForWeek, renderFeed,
+  episodeDescription, episodeDescriptionHtml, episodeTitle, episodeSource, enrichArchivedItem, FEED_METADATA,
   parseDate, weekForDate, expandReading, dayNumber, itemsThroughToday, xml, linksFromHtml,
 };
+
 
