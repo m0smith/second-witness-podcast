@@ -308,3 +308,62 @@ test('metadata-only batch validates all three feeds before writing and needs no 
     fs.rmSync(root, {recursive:true, force:true});
   }
 });
+
+test('podcast channel metadata has a stable self URL, valid namespaces, curator and classification', () => {
+  const { refreshFeedMetadata } = require('../scripts/generate-podcast.js');
+  const old = renderFeed('', 'Old', 'Old', schedule2027.weeks[0], [], schedule2027.source);
+  for (const file of Object.keys(FEED_METADATA)) {
+    const out = refreshFeedMetadata(old, file);
+    assert.ok(out.includes('xmlns:atom="http://www.w3.org/2005/Atom"'));
+    assert.ok(out.includes('xmlns:content="http://purl.org/rss/1.0/modules/content/"'));
+    assert.ok(out.includes('<atom:link href="https://m0smith.github.io/second-witness-podcast/' + file + '" rel="self" type="application/rss+xml"/>'));
+    assert.ok(out.includes('<itunes:author>Second Witness</itunes:author>'));
+    assert.ok(out.includes('<itunes:category text="Religion &amp; Spirituality"><itunes:category text="Christianity"/></itunes:category>'));
+    assert.ok(out.includes('<itunes:explicit>false</itunes:explicit>'));
+    assert.ok(out.includes('<itunes:type>episodic</itunes:type>'));
+    assert.ok(!out.includes('<itunes:owner>'));
+  }
+});
+
+test('new publication date stays stable on rerun; legacy dates require evidence', () => {
+  const { refreshFeedMetadata } = require('../scripts/generate-podcast.js');
+  const week = schedule2027.weeks[0], source = schedule2027.source, item = {title:'Episode',pageUrl:'https://example.org/page',mediaUrl:'https://example.org/audio.mp3'};
+  const first = renderFeed('', 'Show', 'Description', week, [item], source, new Date('2026-12-28T13:15:00Z'));
+  assert.ok(first.includes('<pubDate>Mon, 28 Dec 2026 13:15:00 +0000</pubDate>'));
+  const second = renderFeed(first, 'Show', 'Description', week, [item], source, new Date('2027-01-04T13:15:00Z'));
+  assert.equal(second, first);
+  const legacy = first.replace(/      <pubDate>[^<]+<\/pubDate>\n/, '');
+  const refreshed = refreshFeedMetadata(legacy, 'podcast.xml');
+  assert.ok(!refreshed.includes('<pubDate>'));
+  const repeated = renderFeed(legacy, 'Show', 'Description', week, [item], source);
+  assert.ok(!repeated.includes('<pubDate>'));
+  const backfilled = refreshFeedMetadata(legacy, 'podcast.xml', new Date(), new Map([[item.mediaUrl,'Mon, 28 Dec 2026 13:15:00 +0000']]));
+  assert.ok(backfilled.includes('<pubDate>Mon, 28 Dec 2026 13:15:00 +0000</pubDate>'));
+  assert.equal(refreshFeedMetadata(backfilled, 'podcast.xml', new Date('2027-01-05'), new Map([[item.mediaUrl,'Tue, 29 Dec 2026 13:15:00 +0000']])), backfilled);
+});
+
+test('recover earliest observed publication from local first-parent Git history, never guess unseen GUIDs', () => {
+  const { historicalPubDates, refreshFeedMetadata } = require('../scripts/generate-podcast.js');
+  const { execFileSync } = require('node:child_process');
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'second-witness-history-'));
+  const git = (args, date) => execFileSync('git', args, {cwd:root, encoding:'utf8', stdio:['ignore','pipe','pipe'],env:{...process.env,...(date?{GIT_AUTHOR_DATE:date,GIT_COMMITTER_DATE:date}:{})}});
+  const week = schedule2027.weeks[0], src = schedule2027.source;
+  const items = [{title:'First',pageUrl:'https://example.org/a',mediaUrl:'https://example.org/a.mp3'},
+    {title:'Later',pageUrl:'https://example.org/b',mediaUrl:'https://example.org/b.mp3'}];
+  const file = path.join(root,'podcast.xml');
+  const legacy = list => renderFeed('', 'Old', 'Old', week, list, src).replace(/      <pubDate>[^<]+<\/pubDate>\n/g,'');
+  try {
+    git(['init','-q']);git(['config','user.name','Fixture']);git(['config','user.email','fixture@example.invalid']);
+    fs.writeFileSync(file, legacy(items.slice(0,1)));git(['add','podcast.xml']);git(['commit','-qm','First publish'],'2026-12-21T07:15:00Z');
+    fs.writeFileSync(file, legacy(items));git(['add','podcast.xml']);git(['commit','-qm','Second publish'],'2026-12-28T07:15:00Z');
+    const dates = historicalPubDates(root,'podcast.xml',[...items.map(i=>i.mediaUrl),'https://example.org/unknown']);
+    assert.deepEqual([...dates],[[items[0].mediaUrl,'Mon, 21 Dec 2026 07:15:00 +0000'],[items[1].mediaUrl,'Mon, 28 Dec 2026 07:15:00 +0000']]);
+    const before = fs.readFileSync(file,'utf8');
+    const after = refreshFeedMetadata(before,'podcast.xml',new Date('2026-12-29T07:15:00Z'),dates);
+    assert.deepEqual(after.match(/<guid[^>]*>[^<]+<\/guid>/g),before.match(/<guid[^>]*>[^<]+<\/guid>/g));
+    assert.deepEqual(after.match(/<enclosure[^>]*\/>/g),before.match(/<enclosure[^>]*\/>/g));
+    assert.ok(after.includes('<pubDate>Mon, 21 Dec 2026 07:15:00 +0000</pubDate>'));
+    assert.ok(after.includes('<pubDate>Mon, 28 Dec 2026 07:15:00 +0000</pubDate>'));
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});

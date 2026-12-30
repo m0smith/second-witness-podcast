@@ -74,3 +74,23 @@ An unchanged refresh is byte-identical and the build date is preserved. A change
 build date alone is not evidence of a newly published lesson week. Both full and
 metadata-only publishing share a workflow concurrency group, and publication fails
 rather than rebasing stale feed generation onto a concurrent main update.
+
+## RSS interoperability (first phase)
+
+Channel metadata includes the stable Atom self URL, iTunes category (Religion &
+Spirituality / Christianity), Second Witness curator attribution, clean-content
+classification, episodic type, language, artwork, and namespace declarations.
+Contact/owner details require the owner's approval and are not fabricated.
+
+New episode GUIDs receive an RFC-style UTC publication date when generated. A
+stored date is authoritative on all subsequent runs, even if the episode recurs
+in a different study week. For legacy items without dates, the publisher workflow
+checks complete local first-parent Git history: the first commit containing that
+GUID in that feed provides the first **recorded Second Witness publication**,
+not a date from the original publisher or exact Pages deployment timestamp. If
+no reliable history is available the legacy date remains absent. Metadata-only
+mode can backfill these dates without fetching publisher audio or webpages.
+
+Remaining #10 work: verify MIME type, byte size and duration from authorized
+publisher metadata/headers, handle unavailable values, and validate actual
+podcast apps. Legacy zero enclosure lengths are not represented as measured sizes.

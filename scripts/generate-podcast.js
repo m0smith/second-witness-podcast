@@ -8,6 +8,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const SCHEDULES = fs.readdirSync(path.join(ROOT, 'data'))
@@ -399,7 +400,8 @@ function itemsThroughToday(items, week, now) {
 const CHURCH_SOURCE = 'The Church of Jesus Christ of Latter-day Saints';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
-const ARTWORK_BASE = 'https://m0smith.github.io/second-witness-podcast/artwork/';
+const FEED_BASE = 'https://m0smith.github.io/second-witness-podcast/';
+const ARTWORK_BASE = FEED_BASE + 'artwork/';
 const FEED_METADATA = {
   'podcast.xml': {
     title: 'Second Witness — Come, Follow Me: Complete Audio',
@@ -538,16 +540,84 @@ function parsePublishedFeed(previous) {
   return { items, source };
 }
 
+function itemGuid(item) {
+  return item.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1];
+}
+
+function itemPubDate(item) {
+  return item.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1];
+}
+
+function dateForRss(date) {
+  if (!Number.isFinite(date.getTime())) throw new Error('Invalid episode publication date');
+  return date.toUTCString().replace(/GMT$/, '+0000');
+}
+
+// Git's first recorded commit is evidence for legacy feed publication, not a
+// claim about the original publisher's recording date or exact Pages deploy time.
+// Search local first-parent history only when a GUID needs a date; no fetch.
+function historicalPubDates(root, filename, wantedGuids) {
+  if (!Object.hasOwn(FEED_METADATA, filename)) throw new Error('Unsupported feed: ' + filename);
+  const wanted = new Set(wantedGuids);
+  const dates = new Map();
+  if (!wanted.size) return dates;
+  const git = args => execFileSync('git', args, {cwd:root, encoding:'utf8', stdio:['ignore','pipe','pipe'], maxBuffer: 64 * 1024 * 1024});
+  try {
+    if (git(['rev-parse', '--is-shallow-repository']).trim() !== 'false') {
+      console.warn('Full Git history unavailable; cannot backfill legacy publication dates');
+      return dates;
+    }
+    const history = git(['log','--first-parent','--reverse','--format=%H%x09%cI','--',filename]).trim();
+    for (const line of history ? history.split('\n') : []) {
+      const [sha, committed] = line.split('\t');
+      if (!/^[0-9a-f]{40,64}$/.test(sha)) throw new Error('Unexpected Git history entry');
+      let snapshot;
+      try { snapshot = git(['show',sha + ':' + filename]); }
+      catch (err) {
+        // A deletion in history has no blob to inspect. Do not invent dates.
+        if (/does not exist in|exists on disk, but not in/.test(String(err.stderr))) continue;
+        throw err;
+      }
+      for (const item of snapshot.match(/    <item>[\s\S]*?<\/item>/g) || []) {
+        const id = itemGuid(item);
+        if (wanted.has(id)) {
+          const existing = itemPubDate(item);
+          dates.set(id, existing || dateForRss(new Date(committed)));
+          wanted.delete(id);
+        }
+      }
+      if (!wanted.size) break;
+    }
+  } catch (err) {
+    console.warn('Local Git publication history unavailable; unverified legacy dates left unset: ' + err.message.split('\n')[0]);
+  }
+  return dates;
+}
+
+function withVerifiedPubDate(item, dates) {
+  if (itemPubDate(item)) return item;
+  const date = dates.get(itemGuid(item));
+  return date ? item.replace(/\n      <guid\b/, '\n      <pubDate>' + xml(date) + '</pubDate>\n      <guid') : item;
+}
+
+function missingPubDateGuids(previous) {
+  return (previous.match(/    <item>[\s\S]*?<\/item>/g) || [])
+    .filter(item => !itemPubDate(item)).map(itemGuid).filter(Boolean);
+}
+
 function renderChannel(previous, title, description, rssItems, sourceXml, now, artwork, filename) {
   // Use a 144px RSS thumbnail and a separate podcast-client cover.
   const artworkTags = artwork ? '\n    <itunes:image href="' + xml(ARTWORK_BASE + artwork + '.jpg') + '"/>' +
     '\n    <image>\n      <url>' + xml(ARTWORK_BASE + artwork + '-rss.jpg') + '</url>' +
     '\n      <title>' + xml(title) + '</title>\n      <link>' + sourceXml + '</link>' +
     '\n      <width>144</width>\n      <height>144</height>\n    </image>' : '';
+  const channelTags = filename ? '\n    <atom:link href="' + xml(FEED_BASE + filename) + '" rel="self" type="application/rss+xml"/>' +
+    '\n    <itunes:author>Second Witness</itunes:author>\n    <itunes:category text="Religion &amp; Spirituality"><itunes:category text="Christianity"/></itunes:category>' +
+    '\n    <itunes:explicit>false</itunes:explicit>\n    <itunes:type>episodic</itunes:type>' : '';
   const rss = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>\n' +
+    '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>\n' +
     '    <title>' + xml(title) + '</title>\n    <link>' + sourceXml + '</link>\n' +
-    '    <description>' + xml(description) + '</description>\n    <language>en-us</language>' + artworkTags +
+    '    <description>' + xml(description) + '</description>\n    <language>en-us</language>' + channelTags + artworkTags +
     '\n    <lastBuildDate>' + now.toUTCString() + '</lastBuildDate>\n' +
     rssItems + '\n  </channel></rss>\n';
   // Preserve the previous build date when nothing else changed.
@@ -555,19 +625,27 @@ function renderChannel(previous, title, description, rssItems, sourceXml, now, a
   return withoutBuildDate(rss) === withoutBuildDate(previous) ? previous : rss;
 }
 
-function renderFeed(previous, title, description, week, items, source, now = new Date(), artwork, filename) {
-  // Keep GUIDs stable and keep previously published items accessible. A repeated
-  // resource is listed once, with the newest week's description.
-  const currentItems = items.map(item => '    <item>\n' +
-    '      <title>' + xml(episodeTitle(item)) + '</title>\n' +
-    '      <description>' + xml(episodeDescriptionHtml(week, item)) + '</description>\n' +
-    '      <link>' + xml(item.pageUrl) + '</link>\n' +
-    '      <guid isPermaLink="false">' + xml(item.mediaUrl) + '</guid>\n' +
-    '      <enclosure url="' + xml(item.mediaUrl) + '" length="0" type="audio/mpeg"/>\n    </item>');
-  const guid = item => item.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1];
+function renderFeed(previous, title, description, week, items, source, now = new Date(), artwork, filename, historyDates = new Map()) {
+  const archived = (previous.match(/    <item>[\s\S]*?<\/item>/g) || []);
+  const previousByGuid = new Map(archived.map(item => [itemGuid(item), item]));
+  const currentItems = items.map(item => {
+    const id = xml(item.mediaUrl);
+    const existing = previousByGuid.get(id);
+    // Never replace an established date with the latest run date. Missing
+    // historical dates are left unset unless we have local commit evidence.
+    const publication = (existing && itemPubDate(existing)) || historyDates.get(id) ||
+      (!existing ? dateForRss(now) : '');
+    const dateTag = publication ? '      <pubDate>' + xml(publication) + '</pubDate>\n' : '';
+    return '    <item>\n' +
+      '      <title>' + xml(episodeTitle(item)) + '</title>\n' +
+      '      <description>' + xml(episodeDescriptionHtml(week, item)) + '</description>\n' +
+      '      <link>' + xml(item.pageUrl) + '</link>\n' + dateTag +
+      '      <guid isPermaLink="false">' + id + '</guid>\n' +
+      '      <enclosure url="' + id + '" length="0" type="audio/mpeg"/>\n    </item>';
+  });
   const seen = new Set();
-  const rssItems = [...currentItems, ...(previous.match(/    <item>[\s\S]*?<\/item>/g) || []).map(enrichArchivedItem)]
-    .filter(item => { const id = guid(item); if (!id || seen.has(id)) return false; seen.add(id); return true; })
+  const rssItems = [...currentItems, ...archived.map(enrichArchivedItem).map(item => withVerifiedPubDate(item, historyDates))]
+    .filter(item => { const id = itemGuid(item); if (!id || seen.has(id)) return false; seen.add(id); return true; })
     .join('\n');
   return renderChannel(previous, title, description, rssItems, xml(source), now, artwork, filename);
 }
@@ -576,24 +654,29 @@ function writeFeed(filename, title, description, week, items) {
   const filepath = path.join(ROOT, filename);
   const previous = fs.existsSync(filepath) ? fs.readFileSync(filepath, 'utf8') : '';
   const source = SCHEDULES.find(s => s.weeks.includes(week)).source;
-  fs.writeFileSync(filepath, renderFeed(previous, title, description, week, items, source, new Date(), FEED_METADATA[filename].artwork, filename));
+  const allPreviousGuids = new Set((previous.match(/    <item>[\s\S]*?<\/item>/g) || []).map(itemGuid));
+  const wanted = [...missingPubDateGuids(previous), ...items.map(item => xml(item.mediaUrl)).filter(id => !allPreviousGuids.has(id))];
+  const dates = historicalPubDates(ROOT, filename, wanted);
+  fs.writeFileSync(filepath, renderFeed(previous, title, description, week, items, source, new Date(), FEED_METADATA[filename].artwork, filename, dates));
 }
 
-function refreshFeedMetadata(previous, filename, now = new Date()) {
+function refreshFeedMetadata(previous, filename, now = new Date(), historyDates = new Map()) {
   const meta = FEED_METADATA[filename];
   if (!meta) throw new Error('Unsupported feed: ' + filename);
   const parsed = parsePublishedFeed(previous);
-  // Preserve every item and its order; only the established, offline legacy
-  // description enrichment may alter an existing item.
-  return renderChannel(previous, meta.title, meta.description, parsed.items.map(enrichArchivedItem).join('\n'),
-    parsed.source, now, meta.artwork, filename);
+  // Preserve item order, identifiers and media; local legacy description
+  // enrichment and evidence-backed dates are the only item changes.
+  return renderChannel(previous, meta.title, meta.description, parsed.items.map(enrichArchivedItem)
+    .map(item => withVerifiedPubDate(item, historyDates)).join('\n'), parsed.source, now, meta.artwork, filename);
 }
 
 function refreshAllMetadata(root = ROOT, now = new Date()) {
   // Validate and render every feed before writing any of them.
   const rendered = Object.keys(FEED_METADATA).map(filename => {
     const filepath = path.join(root, filename);
-    return [filepath, refreshFeedMetadata(fs.readFileSync(filepath, 'utf8'), filename, now)];
+    const previous = fs.readFileSync(filepath, 'utf8');
+    const dates = historicalPubDates(root, filename, missingPubDateGuids(previous));
+    return [filepath, refreshFeedMetadata(previous, filename, now, dates)];
   });
   for (const [filepath, contents] of rendered) fs.writeFileSync(filepath, contents);
 }
@@ -709,7 +792,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  parseStudyPage, studyLinks, lessonUriForWeek, chaptersForWeek, renderFeed, refreshFeedMetadata, refreshAllMetadata,
+  parseStudyPage, studyLinks, lessonUriForWeek, chaptersForWeek, renderFeed, refreshFeedMetadata, refreshAllMetadata, historicalPubDates,
   episodeDescription, episodeDescriptionHtml, episodeTitle, episodeSource, enrichArchivedItem, FEED_METADATA,
   parseDate, weekForDate, expandReading, dayNumber, itemsThroughToday, xml, linksFromHtml,
 };

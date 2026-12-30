@@ -30,6 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0 # Recover first recorded feed publication dates from local history.
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
