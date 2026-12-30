@@ -15,6 +15,7 @@ const SCHEDULES = fs.readdirSync(path.join(ROOT, 'data'))
   .filter(name => /^cfm-\d{4}-.+\.json$/.test(name))
   .sort()
   .map(name => require(path.join(ROOT, 'data', name)));
+const EPISODE_ARTWORK = require('../data/episode-artwork.json');
 const SITE = 'https://www.churchofjesuschrist.org';
 const WEB_AUDIO_INDEX = 'https://ebible.org/eng-web/audio/';
 const WEB_TEXT_BASE = 'https://ebible.org/eng-web/';
@@ -496,6 +497,50 @@ function episodeDescriptionHtml(week, item) {
   }).join('\n');
 }
 
+function decodeXml(value) {
+  return value.replace(/&(?:lt|gt|amp|quot|apos);/g,
+    entity => ({ '&lt;':'<', '&gt;':'>', '&amp;':'&', '&quot;':'"', '&apos;':"'" })[entity]);
+}
+
+// Only approved, attributable images; no search or remote image requests.
+// Unknown, ambiguous, or conflicting attribution inherits the channel artwork.
+function episodePortrait(pageUrl, title, description) {
+  let url;
+  try { url = new URL(pageUrl); } catch { return null; }
+  if (url.protocol !== 'https:' ||
+      !['www.churchofjesuschrist.org', 'churchofjesuschrist.org'].includes(url.hostname)) return null;
+  const kind = episodeSource(pageUrl).kind;
+  const archived = EPISODE_ARTWORK.archivedSpeakers[url.pathname];
+  const eligible = ['conference', 'liahona', 'magazine'].includes(kind);
+  const exactArchive = archived && (title === archived.title || title === archived.title + ' — ' + archived.speaker);
+  if (!eligible && !exactArchive) return null;
+  const attributions = [...description.matchAll(/<p>(?:Speaker|Author): ([^<]+)\.<\/p>/g)];
+  if (attributions.length > 1) return null;
+  const author = attributions.length ? decodeXml(attributions[0][1]).trim().replace(/\s+/g, ' ') :
+    exactArchive ? archived.speaker : null;
+  if (!author || (archived && author !== archived.speaker)) return null;
+  return Object.hasOwn(EPISODE_ARTWORK.portraits, author) ? EPISODE_ARTWORK.portraits[author] : null;
+}
+
+function withEpisodeArtwork(item) {
+  // Remove our previous credit and item image before resolving the current
+  // registry, so license withdrawals and changed mappings take effect.
+  const clean = item.replace(/\n      <itunes:image\b[^>]*\/>/g, '')
+    .replace(/\n?&lt;p class=&quot;second-witness-artwork-credit&quot;&gt;[\s\S]*?&lt;\/p&gt;/g, '');
+  const field = tag => clean.match(new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>'))?.[1];
+  const link = field('link'), title = field('title'), description = field('description');
+  if (!link || !title || description == null) return clean;
+  const portrait = episodePortrait(decodeXml(link), decodeXml(title), decodeXml(description));
+  if (!portrait) return clean;
+  const credit = '<p class="second-witness-artwork-credit">Speaker photo: ' +
+    xml(portrait.creator) + ' — <a href="' + xml(portrait.sourceUrl) + '">' +
+    xml(portrait.title) + ' (Wikimedia Commons)</a> (' +
+    '<a href="' + xml(portrait.licenseUrl) + '">' + xml(portrait.license) +
+    '</a>; original, unmodified image). Photo identification does not imply endorsement.</p>';
+  return clean.replace('</description>', () => '\n' + xml(credit) + '</description>')
+    .replace('\n      <guid', () => '\n      <itunes:image href="' + xml(portrait.imageUrl) + '"/>\n      <guid');
+}
+
 // Upgrade old weekly-only descriptions in place from existing public metadata.
 // If the original lesson cannot be identified unambiguously, leave it intact.
 // No historical page/audio fetches on the recurring publish path.
@@ -505,8 +550,6 @@ function enrichArchivedItem(item) {
   const candidates = SCHEDULES.flatMap(s => s.weeks)
     .filter(w => xml(w.label + ' — ' + w.reading) === description);
   if (candidates.length !== 1) return item;
-  const decodeXml = value => value.replace(/&(?:lt|gt|amp|quot|apos);/g,
-    entity => ({ '&lt;':'<', '&gt;':'>', '&amp;':'&', '&quot;':'"', '&apos;':"'" })[entity]);
   const title = field('title'), link = field('link');
   if (!title || !link) return item;
   const rich = xml(episodeDescriptionHtml(candidates[0], { title: decodeXml(title), pageUrl: decodeXml(link) }));
@@ -646,7 +689,7 @@ function renderFeed(previous, title, description, week, items, source, now = new
   const seen = new Set();
   const rssItems = [...currentItems, ...archived.map(enrichArchivedItem).map(item => withVerifiedPubDate(item, historyDates))]
     .filter(item => { const id = itemGuid(item); if (!id || seen.has(id)) return false; seen.add(id); return true; })
-    .join('\n');
+    .map(withEpisodeArtwork).join('\n');
   return renderChannel(previous, title, description, rssItems, xml(source), now, artwork, filename);
 }
 
@@ -665,9 +708,9 @@ function refreshFeedMetadata(previous, filename, now = new Date(), historyDates 
   if (!meta) throw new Error('Unsupported feed: ' + filename);
   const parsed = parsePublishedFeed(previous);
   // Preserve item order, identifiers and media; local legacy description
-  // enrichment and evidence-backed dates are the only item changes.
+  // enrichment, approved episode art and evidence-backed dates are the only item changes.
   return renderChannel(previous, meta.title, meta.description, parsed.items.map(enrichArchivedItem)
-    .map(item => withVerifiedPubDate(item, historyDates)).join('\n'), parsed.source, now, meta.artwork, filename);
+    .map(item => withVerifiedPubDate(item, historyDates)).map(withEpisodeArtwork).join('\n'), parsed.source, now, meta.artwork, filename);
 }
 
 function refreshAllMetadata(root = ROOT, now = new Date()) {
