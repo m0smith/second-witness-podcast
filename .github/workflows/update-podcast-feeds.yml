@@ -2,18 +2,34 @@ name: Update podcast feeds
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Publishing mode (metadata-only never accesses publishers)
+        type: choice
+        required: true
+        default: metadata-only
+        options:
+          - metadata-only
+          - full
   schedule:
     # Mondays at 07:15 UTC (01:15 MDT / 00:15 MST).
     - cron: '15 7 * * 1'
+
+concurrency:
+  group: second-witness-feed-publish
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
   build-feed:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -21,7 +37,11 @@ jobs:
       - name: Validate schedule and generator offline
         run: node --test "test/*.test.js"
 
+      - name: Refresh existing metadata (offline)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'metadata-only'
+        run: node scripts/generate-podcast.js --metadata-only
       - name: Generate current feeds
+        if: github.event_name == 'schedule' || inputs.mode == 'full'
         run: node scripts/generate-podcast.js
       - name: Publish generated feeds
         run: |
@@ -32,10 +52,7 @@ jobs:
             echo "Feeds are already current."
           else
             git commit -m "Update podcast feeds"
-            # The workflow file or generator may have changed after this run
-            # checked out main. Rebase the generated-feed commit onto the
-            # latest main before pushing so concurrent repository updates do
-            # not cause a non-fast-forward failure.
-            git pull --rebase origin main
-            git push origin main
+            # Do not publish stale generation over a concurrent main update.
+            # A non-fast-forward fails safely; rerun against current main.
+            git push origin HEAD:main
           fi

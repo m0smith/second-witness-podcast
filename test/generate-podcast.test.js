@@ -264,3 +264,47 @@ test('coordinated show artwork uses distinct HTTPS JPEGs and standard RSS thumbn
     assert.equal(renderFeed(updated, meta.title, meta.description, week, [item], schedule2027.source, parseDate('2026-12-29'), slug), updated);
   }
 });
+
+test('metadata-only refresh retains original episode blocks, order, source link, and build date on repeat', () => {
+  const { refreshFeedMetadata } = require('../scripts/generate-podcast.js');
+  const week = schedule2027.weeks[0], now = parseDate('2026-12-28');
+  const items = [{title:'First',pageUrl:'https://example.org/1',mediaUrl:'https://example.org/1.mp3'},
+    {title:'Second',pageUrl:'https://example.org/2',mediaUrl:'https://example.org/2.mp3'}];
+  const previous = renderFeed('', 'Old title', 'Old description', week, items, 'https://example.org/?x=1&y=2', now);
+  for (const filename of Object.keys(FEED_METADATA)) {
+    const refreshed = refreshFeedMetadata(previous, filename, parseDate('2026-12-29'));
+    assert.ok(refreshed.includes(FEED_METADATA[filename].title));
+    assert.ok(refreshed.includes(FEED_METADATA[filename].artwork + '.jpg'));
+    assert.ok(refreshed.includes('<link>https://example.org/?x=1&amp;y=2</link>'));
+    assert.deepEqual(refreshed.match(/<item>[\s\S]*?<\/item>/g), previous.match(/<item>[\s\S]*?<\/item>/g));
+    assert.equal(refreshFeedMetadata(refreshed, filename, parseDate('2027-01-01')), refreshed);
+  }
+  const item = previous.match(/    <item>[\s\S]*?<\/item>/)[0];
+  assert.throws(() => refreshFeedMetadata(previous.replace('</channel>', item + '\n  </channel>'), 'podcast.xml'), /duplicate/);
+  assert.throws(() => refreshFeedMetadata(previous.replace('</item>', ''), 'podcast.xml'), /structure/);
+  assert.throws(() => refreshFeedMetadata('', 'podcast.xml'), /structure/);
+  assert.throws(() => refreshFeedMetadata(previous, 'unknown.xml'), /Unsupported feed/);
+});
+
+test('metadata-only batch validates all three feeds before writing and needs no fetch', () => {
+  const { refreshAllMetadata } = require('../scripts/generate-podcast.js');
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'second-witness-meta-'));
+  const previous = renderFeed('', 'Old title', 'Old description', schedule2027.weeks[0], [], schedule2027.source);
+  const savedFetch = global.fetch;
+  global.fetch = () => { throw new Error('No upstream requests permitted'); };
+  try {
+    for (const filename of Object.keys(FEED_METADATA)) fs.writeFileSync(path.join(root, filename), previous);
+    fs.writeFileSync(path.join(root, 'web.xml'), 'invalid');
+    assert.throws(() => refreshAllMetadata(root), /structure/);
+    assert.equal(fs.readFileSync(path.join(root, 'podcast.xml'), 'utf8'), previous);
+    fs.writeFileSync(path.join(root, 'web.xml'), previous);
+    refreshAllMetadata(root);
+    for (const [filename, meta] of Object.entries(FEED_METADATA)) {
+      assert.ok(fs.readFileSync(path.join(root, filename), 'utf8').includes(meta.artwork + '.jpg'));
+    }
+  } finally {
+    global.fetch = savedFetch;
+    fs.rmSync(root, {recursive:true, force:true});
+  }
+});

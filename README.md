@@ -51,3 +51,13 @@ RSS thumbnails are in [artwork/](artwork/). The generator publishes the correspo
 channel-level iTunes and standard RSS image URLs; episodes inherit their show's artwork.
 Audio sources, subscription URLs and episode GUIDs are unchanged. Second Witness is
 independent and unofficial; the artwork does not use official Church logos or images.
+
+### Metadata-only publishing
+
+Run `node scripts/generate-podcast.js --metadata-only` to update channel titles,
+descriptions and cover artwork (and enrich unambiguous legacy descriptions from
+local schedule data) using existing RSS documents. No publisher requests, media
+downloads, new episodes, or curriculum advancement occur. Use the **metadata-only**
+choice (the default) when manually dispatching **Update podcast feeds** on main.
+The weekly schedule still selects full generation; only run full generation when
+publisher access is authorized. See [the runbook](docs/RUNBOOK.md).

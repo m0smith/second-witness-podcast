@@ -63,3 +63,14 @@ by feed filename; no upstream image lookup or episode-specific artwork is requir
 It never affects audio enclosures or GUIDs. The normal feed-generation workflow applies
 the metadata; the WEB feed continues to retain its previous version when audio
 resolution is unavailable.
+
+## Metadata-only publishing
+
+The generator has a separate offline branch to validate all three existing feed
+documents before writing any, then render their current channel metadata and
+eligible legacy descriptions. Existing item ordering, source links, enclosures
+and GUIDs are retained; no publisher fetch, schedule advancement or new episodes.
+An unchanged refresh is byte-identical and the build date is preserved. A changed
+build date alone is not evidence of a newly published lesson week. Both full and
+metadata-only publishing share a workflow concurrency group, and publication fails
+rather than rebasing stale feed generation onto a concurrent main update.

@@ -511,50 +511,91 @@ function enrichArchivedItem(item) {
   return item.replace(/<description>[\s\S]*?<\/description>/, () => '<description>' + rich + '</description>');
 }
 
-function renderFeed(previous, title, description, week, items, source, now = new Date(), artwork) {
+// Parse only our generated RSS format. Fail closed instead of silently dropping
+// items if the input is missing or has an unexpected structure.
+function parsePublishedFeed(previous) {
+  const match = previous.match(/^<\?xml[^>]+\?>\s*<rss\b[^>]*>\s*<channel>([\s\S]*?)<\/channel>\s*<\/rss>\s*$/);
+  if (!match) throw new Error('Unexpected RSS document structure');
+  const channel = match[1];
+  const index = channel.search(/\s*<item>/);
+  const header = index === -1 ? channel : channel.slice(0, index);
+  const body = index === -1 ? '' : channel.slice(index);
+  const items = body.match(/    <item>[\s\S]*?<\/item>/g) || [];
+  if (body.replace(/    <item>[\s\S]*?<\/item>/g, '').trim() ||
+      /<\/?item\b/.test(header) || items.some(item => /<item\b/.test(item.slice(10)))) {
+    throw new Error('Unexpected RSS item structure');
+  }
+  const seen = new Set();
+  for (const item of items) {
+    const id = item.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1];
+    if (!id || seen.has(id) || (item.match(/<guid\b/g) || []).length !== 1) {
+      throw new Error('Missing or duplicate episode GUID');
+    }
+    seen.add(id);
+  }
+  const source = header.match(/<link>([^<]+)<\/link>/)?.[1];
+  if (!source || !source.startsWith('https://')) throw new Error('Missing or invalid existing channel link');
+  return { items, source };
+}
+
+function renderChannel(previous, title, description, rssItems, sourceXml, now, artwork, filename) {
+  // Use a 144px RSS thumbnail and a separate podcast-client cover.
+  const artworkTags = artwork ? '\n    <itunes:image href="' + xml(ARTWORK_BASE + artwork + '.jpg') + '"/>' +
+    '\n    <image>\n      <url>' + xml(ARTWORK_BASE + artwork + '-rss.jpg') + '</url>' +
+    '\n      <title>' + xml(title) + '</title>\n      <link>' + sourceXml + '</link>' +
+    '\n      <width>144</width>\n      <height>144</height>\n    </image>' : '';
+  const rss = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>\n' +
+    '    <title>' + xml(title) + '</title>\n    <link>' + sourceXml + '</link>\n' +
+    '    <description>' + xml(description) + '</description>\n    <language>en-us</language>' + artworkTags +
+    '\n    <lastBuildDate>' + now.toUTCString() + '</lastBuildDate>\n' +
+    rssItems + '\n  </channel></rss>\n';
+  // Preserve the previous build date when nothing else changed.
+  const withoutBuildDate = value => value.replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/, '');
+  return withoutBuildDate(rss) === withoutBuildDate(previous) ? previous : rss;
+}
+
+function renderFeed(previous, title, description, week, items, source, now = new Date(), artwork, filename) {
   // Keep GUIDs stable and keep previously published items accessible. A repeated
   // resource is listed once, with the newest week's description.
-  const currentItems = items.map(item => `    <item>
-      <title>${xml(episodeTitle(item))}</title>
-      <description>${xml(episodeDescriptionHtml(week, item))}</description>
-      <link>${xml(item.pageUrl)}</link>
-      <guid isPermaLink="false">${xml(item.mediaUrl)}</guid>
-      <enclosure url="${xml(item.mediaUrl)}" length="0" type="audio/mpeg"/>
-    </item>`);
+  const currentItems = items.map(item => '    <item>\n' +
+    '      <title>' + xml(episodeTitle(item)) + '</title>\n' +
+    '      <description>' + xml(episodeDescriptionHtml(week, item)) + '</description>\n' +
+    '      <link>' + xml(item.pageUrl) + '</link>\n' +
+    '      <guid isPermaLink="false">' + xml(item.mediaUrl) + '</guid>\n' +
+    '      <enclosure url="' + xml(item.mediaUrl) + '" length="0" type="audio/mpeg"/>\n    </item>');
   const guid = item => item.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1];
   const seen = new Set();
   const rssItems = [...currentItems, ...(previous.match(/    <item>[\s\S]*?<\/item>/g) || []).map(enrichArchivedItem)]
     .filter(item => { const id = guid(item); if (!id || seen.has(id)) return false; seen.add(id); return true; })
     .join('\n');
-  // The high-resolution cover is used by podcast clients; standard RSS has a 144px image limit.
-  const artworkTags = artwork ? `
-    <itunes:image href="${xml(ARTWORK_BASE + artwork + '.jpg')}"/>
-    <image>
-      <url>${xml(ARTWORK_BASE + artwork + '-rss.jpg')}</url>
-      <title>${xml(title)}</title>
-      <link>${xml(source)}</link>
-      <width>144</width>
-      <height>144</height>
-    </image>` : '';
-  const rss = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
-    <title>${xml(title)}</title>
-    <link>${xml(source)}</link>
-    <description>${xml(description)}</description>
-    <language>en-us</language>${artworkTags}
-    <lastBuildDate>${now.toUTCString()}</lastBuildDate>
-${rssItems}
-  </channel></rss>\n`;
-  // Preserve the previous build date when nothing else changed.
-  const withoutBuildDate = value => value.replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/, '');
-  return withoutBuildDate(rss) === withoutBuildDate(previous) ? previous : rss;
+  return renderChannel(previous, title, description, rssItems, xml(source), now, artwork, filename);
 }
 
 function writeFeed(filename, title, description, week, items) {
   const filepath = path.join(ROOT, filename);
   const previous = fs.existsSync(filepath) ? fs.readFileSync(filepath, 'utf8') : '';
   const source = SCHEDULES.find(s => s.weeks.includes(week)).source;
-  fs.writeFileSync(filepath, renderFeed(previous, title, description, week, items, source, new Date(), FEED_METADATA[filename].artwork));
+  fs.writeFileSync(filepath, renderFeed(previous, title, description, week, items, source, new Date(), FEED_METADATA[filename].artwork, filename));
+}
+
+function refreshFeedMetadata(previous, filename, now = new Date()) {
+  const meta = FEED_METADATA[filename];
+  if (!meta) throw new Error('Unsupported feed: ' + filename);
+  const parsed = parsePublishedFeed(previous);
+  // Preserve every item and its order; only the established, offline legacy
+  // description enrichment may alter an existing item.
+  return renderChannel(previous, meta.title, meta.description, parsed.items.map(enrichArchivedItem).join('\n'),
+    parsed.source, now, meta.artwork, filename);
+}
+
+function refreshAllMetadata(root = ROOT, now = new Date()) {
+  // Validate and render every feed before writing any of them.
+  const rendered = Object.keys(FEED_METADATA).map(filename => {
+    const filepath = path.join(root, filename);
+    return [filepath, refreshFeedMetadata(fs.readFileSync(filepath, 'utf8'), filename, now)];
+  });
+  for (const [filepath, contents] of rendered) fs.writeFileSync(filepath, contents);
 }
 
 function chaptersForWeek(week) {
@@ -573,6 +614,12 @@ function chaptersForWeek(week) {
 }
 
 async function main() {
+  if (process.argv.includes('--metadata-only')) {
+    if (process.argv.length !== 3) throw new Error('--metadata-only cannot be combined with other arguments');
+    refreshAllMetadata();
+    console.log('Refreshed existing feed metadata without publisher access.');
+    return;
+  }
   const dateArg = process.argv.indexOf('--date');
   const date = dateArg >= 0 ? parseDate(process.argv[dateArg + 1]) : new Date();
   const week = weekForDate(date);
@@ -662,7 +709,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  parseStudyPage, studyLinks, lessonUriForWeek, chaptersForWeek, renderFeed,
+  parseStudyPage, studyLinks, lessonUriForWeek, chaptersForWeek, renderFeed, refreshFeedMetadata, refreshAllMetadata,
   episodeDescription, episodeDescriptionHtml, episodeTitle, episodeSource, enrichArchivedItem, FEED_METADATA,
   parseDate, weekForDate, expandReading, dayNumber, itemsThroughToday, xml, linksFromHtml,
 };
