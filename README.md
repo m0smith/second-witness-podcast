@@ -61,3 +61,9 @@ downloads, new episodes, or curriculum advancement occur. Use the **metadata-onl
 choice (the default) when manually dispatching **Update podcast feeds** on main.
 The weekly schedule still selects full generation; only run full generation when
 publisher access is authorized. See [the runbook](docs/RUNBOOK.md).
+
+RSS dates identify the first recorded Second Witness publication of an episode,
+not the original talk or recording date. When a legacy date is absent, complete
+local Git history is used to recover the first observed feed commit; missing
+evidence stays missing. The manual metadata-only workflow can apply this without
+publisher access.

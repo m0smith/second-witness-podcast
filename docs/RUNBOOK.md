@@ -44,3 +44,11 @@ git diff --stat            # inspect the feed changes
 git checkout -- podcast.xml liahona.xml web.xml
 ```
 
+
+## Publication dates
+
+The workflow fetches complete repository history from GitHub to recover missing
+legacy dates using the first mainline feed commit containing their GUID. This
+does not make upstream Church/eBible requests. The stored date stays stable as
+long as the GUID is the same. If history is unavailable (for example a shallow
+checkout), the legacy field is left unset; do not guess a publication date.
