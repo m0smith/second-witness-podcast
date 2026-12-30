@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
     <title>Second Witness — Come, Follow Me: World English Bible</title>
     <link>https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-new-testament-2027?lang=eng</link>
     <description>Listen to the assigned Bible chapters in the World English Bible, a public-domain translation, alongside your weekly Come, Follow Me study. Published weekly when publisher audio is available. Second Witness links to eBible.org audio and is independent and unofficial.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 29 Dec 2026 14:22:23 GMT</lastBuildDate>
+    <atom:link href="https://m0smith.github.io/second-witness-podcast/web.xml" rel="self" type="application/rss+xml"/>
+    <itunes:author>Second Witness</itunes:author>
+    <itunes:category text="Religion &amp; Spirituality"><itunes:category text="Christianity"/></itunes:category>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <itunes:image href="https://m0smith.github.io/second-witness-podcast/artwork/world-english-bible.jpg"/>
+    <image>
+      <url>https://m0smith.github.io/second-witness-podcast/artwork/world-english-bible-rss.jpg</url>
+      <title>Second Witness — Come, Follow Me: World English Bible</title>
+      <link>https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-new-testament-2027?lang=eng</link>
+      <width>144</width>
+      <height>144</height>
+    </image>
+    <lastBuildDate>Wed, 30 Dec 2026 04:56:19 GMT</lastBuildDate>
     <item>
       <title>Matthew 1 — World English Bible</title>
       <description>&lt;p&gt;Assigned Bible reading (World English Bible): Matthew 1 — World English Bible.&lt;/p&gt;
@@ -12,6 +25,7 @@
 &lt;p&gt;Original source: World English Bible (eBible.org).&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://ebible.org/eng-web/MAT01.htm&quot;&gt;https://ebible.org/eng-web/MAT01.htm&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://ebible.org/eng-web/MAT01.htm</link>
+      <pubDate>Tue, 29 Dec 2026 13:37:42 +0000</pubDate>
       <guid isPermaLink="false">https://ebible.org/eng-web/audio/40_Matthew/01%200929%20Matthew-Chapter%20One.mp3</guid>
       <enclosure url="https://ebible.org/eng-web/audio/40_Matthew/01%200929%20Matthew-Chapter%20One.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -22,6 +36,7 @@
 &lt;p&gt;Original source: World English Bible (eBible.org).&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://ebible.org/eng-web/LUK01.htm&quot;&gt;https://ebible.org/eng-web/LUK01.htm&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://ebible.org/eng-web/LUK01.htm</link>
+      <pubDate>Tue, 29 Dec 2026 13:37:42 +0000</pubDate>
       <guid isPermaLink="false">https://ebible.org/eng-web/audio/42_Luke/01%200973%20Luke-Chapter%20One.mp3</guid>
       <enclosure url="https://ebible.org/eng-web/audio/42_Luke/01%200973%20Luke-Chapter%20One.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -32,6 +47,7 @@
 &lt;p&gt;Original source: World English Bible (eBible.org).&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://ebible.org/eng-web/PS35.htm&quot;&gt;https://ebible.org/eng-web/PS35.htm&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://ebible.org/eng-web/PS35.htm</link>
+      <pubDate>Mon, 21 Dec 2026 16:49:54 +0000</pubDate>
       <guid isPermaLink="false">https://ebible.org/eng-web/audio/19_Psalms/0513%20Psalms-Thirty%20Five.mp3</guid>
       <enclosure url="https://ebible.org/eng-web/audio/19_Psalms/0513%20Psalms-Thirty%20Five.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -42,6 +58,7 @@
 &lt;p&gt;Original source: World English Bible (eBible.org).&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://ebible.org/eng-web/ISA25.htm&quot;&gt;https://ebible.org/eng-web/ISA25.htm&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://ebible.org/eng-web/ISA25.htm</link>
+      <pubDate>Wed, 23 Sep 2026 14:17:01 +0000</pubDate>
       <guid isPermaLink="false">https://ebible.org/eng-web/audio/23_Isaiah/01%200703%20Isaiah-Chapter%20Twenty%20Five.mp3</guid>
       <enclosure url="https://ebible.org/eng-web/audio/23_Isaiah/01%200703%20Isaiah-Chapter%20Twenty%20Five.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -52,6 +69,7 @@
 &lt;p&gt;Original source: World English Bible (eBible.org).&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://ebible.org/eng-web/ISA44.htm&quot;&gt;https://ebible.org/eng-web/ISA44.htm&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://ebible.org/eng-web/ISA44.htm</link>
+      <pubDate>Mon, 28 Sep 2026 15:25:45 +0000</pubDate>
       <guid isPermaLink="false">https://ebible.org/eng-web/audio/23_Isaiah/01%200722%20Isaiah-Chapter%20Forty%20Four.mp3</guid>
       <enclosure url="https://ebible.org/eng-web/audio/23_Isaiah/01%200722%20Isaiah-Chapter%20Forty%20Four.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -62,6 +80,7 @@
 &lt;p&gt;Original source: World English Bible (eBible.org).&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://ebible.org/eng-web/ISA51.htm&quot;&gt;https://ebible.org/eng-web/ISA51.htm&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://ebible.org/eng-web/ISA51.htm</link>
+      <pubDate>Mon, 21 Dec 2026 16:49:54 +0000</pubDate>
       <guid isPermaLink="false">https://ebible.org/eng-web/audio/23_Isaiah/01%200729%20Isaiah-Chapter%20Fifty%20One.mp3</guid>
       <enclosure url="https://ebible.org/eng-web/audio/23_Isaiah/01%200729%20Isaiah-Chapter%20Fifty%20One.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -72,6 +91,7 @@
 &lt;p&gt;Original source: World English Bible (eBible.org).&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://ebible.org/eng-web/ZEPH03.htm&quot;&gt;https://ebible.org/eng-web/ZEPH03.htm&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://ebible.org/eng-web/ZEPH03.htm</link>
+      <pubDate>Mon, 30 Nov 2026 20:12:18 +0000</pubDate>
       <guid isPermaLink="false">https://ebible.org/eng-web/audio/36_Zephaniah/01%200908%20Zephaniah-Chapter%20Three.mp3</guid>
       <enclosure url="https://ebible.org/eng-web/audio/36_Zephaniah/01%200908%20Zephaniah-Chapter%20Three.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -82,6 +102,7 @@
 &lt;p&gt;Original source: World English Bible (eBible.org).&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://ebible.org/eng-web/ISA53.htm&quot;&gt;https://ebible.org/eng-web/ISA53.htm&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://ebible.org/eng-web/ISA53.htm</link>
+      <pubDate>Mon, 21 Dec 2026 16:49:54 +0000</pubDate>
       <guid isPermaLink="false">https://ebible.org/eng-web/audio/23_Isaiah/01%200731%20Isaiah-Chapter%20Fifty%20Three.mp3</guid>
       <enclosure url="https://ebible.org/eng-web/audio/23_Isaiah/01%200731%20Isaiah-Chapter%20Fifty%20Three.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -92,6 +113,7 @@
 &lt;p&gt;Original source: World English Bible (eBible.org).&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://ebible.org/eng-web/HOSEA13.htm&quot;&gt;https://ebible.org/eng-web/HOSEA13.htm&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://ebible.org/eng-web/HOSEA13.htm</link>
+      <pubDate>Mon, 16 Nov 2026 17:00:30 +0000</pubDate>
       <guid isPermaLink="false">https://ebible.org/eng-web/audio/28_Hosea/01%200874%20Hosea-Chapter%20Thirteen.mp3</guid>
       <enclosure url="https://ebible.org/eng-web/audio/28_Hosea/01%200874%20Hosea-Chapter%20Thirteen.mp3" length="0" type="audio/mpeg"/>
     </item>

@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
     <title>Second Witness — Come, Follow Me: Referenced Talks</title>
     <link>https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-new-testament-2027?lang=eng</link>
     <description>Discover the general conference messages and Liahona or other magazine articles referenced in the assigned Come, Follow Me lesson, when audio is available. Updated weekly. Second Witness is independent and unofficial; audio remains hosted by the original publisher.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 29 Dec 2026 14:22:23 GMT</lastBuildDate>
+    <atom:link href="https://m0smith.github.io/second-witness-podcast/liahona.xml" rel="self" type="application/rss+xml"/>
+    <itunes:author>Second Witness</itunes:author>
+    <itunes:category text="Religion &amp; Spirituality"><itunes:category text="Christianity"/></itunes:category>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <itunes:image href="https://m0smith.github.io/second-witness-podcast/artwork/referenced-talks.jpg"/>
+    <image>
+      <url>https://m0smith.github.io/second-witness-podcast/artwork/referenced-talks-rss.jpg</url>
+      <title>Second Witness — Come, Follow Me: Referenced Talks</title>
+      <link>https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-new-testament-2027?lang=eng</link>
+      <width>144</width>
+      <height>144</height>
+    </image>
+    <lastBuildDate>Wed, 30 Dec 2026 04:56:19 GMT</lastBuildDate>
     <item>
       <title>Waiting on the Lord — Jeffrey R. Holland</title>
       <description>&lt;p&gt;General conference message referenced in the lesson: Waiting on the Lord.&lt;/p&gt;
@@ -13,6 +26,7 @@
 &lt;p&gt;Original source: October 2020 General Conference — The Church of Jesus Christ of Latter-day Saints.&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://www.churchofjesuschrist.org/study/general-conference/2020/10/57holland?lang=eng&quot;&gt;https://www.churchofjesuschrist.org/study/general-conference/2020/10/57holland?lang=eng&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://www.churchofjesuschrist.org/study/general-conference/2020/10/57holland?lang=eng</link>
+      <pubDate>Tue, 29 Dec 2026 13:37:42 +0000</pubDate>
       <guid isPermaLink="false">https://binary-lookup.churchofjesuschrist.org/v1/assets/ba41d00e32d811ec8aafeeeeac1e5e367bedc73c/32000/default.m4a</guid>
       <enclosure url="https://binary-lookup.churchofjesuschrist.org/v1/assets/ba41d00e32d811ec8aafeeeeac1e5e367bedc73c/32000/default.m4a" length="0" type="audio/mpeg"/>
     </item>
@@ -24,6 +38,7 @@
 &lt;p&gt;Original source: October 2024 General Conference — The Church of Jesus Christ of Latter-day Saints.&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://www.churchofjesuschrist.org/study/general-conference/2024/10/12andersen?lang=eng&quot;&gt;https://www.churchofjesuschrist.org/study/general-conference/2024/10/12andersen?lang=eng&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://www.churchofjesuschrist.org/study/general-conference/2024/10/12andersen?lang=eng</link>
+      <pubDate>Tue, 29 Dec 2026 13:37:42 +0000</pubDate>
       <guid isPermaLink="false">https://binary-lookup.churchofjesuschrist.org/v1/assets/d50d775680ff11efae28022e7e432ed942dd14f4/128000/default.mp3</guid>
       <enclosure url="https://binary-lookup.churchofjesuschrist.org/v1/assets/d50d775680ff11efae28022e7e432ed942dd14f4/128000/default.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -35,6 +50,7 @@
 &lt;p&gt;Original source: April 2024 General Conference — The Church of Jesus Christ of Latter-day Saints.&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://www.churchofjesuschrist.org/study/general-conference/2024/04/42porter?lang=eng&quot;&gt;https://www.churchofjesuschrist.org/study/general-conference/2024/04/42porter?lang=eng&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://www.churchofjesuschrist.org/study/general-conference/2024/04/42porter?lang=eng</link>
+      <pubDate>Tue, 29 Dec 2026 13:37:42 +0000</pubDate>
       <guid isPermaLink="false">https://binary-lookup.churchofjesuschrist.org/v1/assets/9831fbcff52d11ee8363eeeeac1e3b3b939e997f/32000/default.mp3</guid>
       <enclosure url="https://binary-lookup.churchofjesuschrist.org/v1/assets/9831fbcff52d11ee8363eeeeac1e3b3b939e997f/32000/default.mp3" length="0" type="audio/mpeg"/>
     </item>
@@ -45,6 +61,7 @@
 &lt;p&gt;Original source: October 2021 General Conference — The Church of Jesus Christ of Latter-day Saints.&lt;/p&gt;
 &lt;p&gt;Original source link: &lt;a href=&quot;https://www.churchofjesuschrist.org/study/general-conference/2021/10/46cook?lang=eng&quot;&gt;https://www.churchofjesuschrist.org/study/general-conference/2021/10/46cook?lang=eng&lt;/a&gt;&lt;/p&gt;</description>
       <link>https://www.churchofjesuschrist.org/study/general-conference/2021/10/46cook?lang=eng</link>
+      <pubDate>Mon, 21 Dec 2026 16:49:54 +0000</pubDate>
       <guid isPermaLink="false">https://binary-lookup.churchofjesuschrist.org/v1/assets/d230db4926af11ec99eeeeeeac1ea2203c08ab32/32000/default.m4a</guid>
       <enclosure url="https://binary-lookup.churchofjesuschrist.org/v1/assets/d230db4926af11ec99eeeeeeac1ea2203c08ab32/32000/default.m4a" length="0" type="audio/mpeg"/>
     </item>
