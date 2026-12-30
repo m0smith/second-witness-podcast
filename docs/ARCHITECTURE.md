@@ -53,3 +53,13 @@ GitHub Actions (weekly) ──► scripts/generate-podcast.js ──► podcast.
 - The Church study pages embed undocumented metadata that may change without notice.
 
 
+
+## Cover artwork
+
+`artwork/` contains one original 3000 × 3000 opaque sRGB JPEG and one 144 × 144 RSS
+thumbnail for each show. Stable GitHub Pages HTTPS URLs appear in channel
+`itunes:image` and standard RSS `image` metadata, respectively. Artwork is selected
+by feed filename; no upstream image lookup or episode-specific artwork is required.
+It never affects audio enclosures or GUIDs. The normal feed-generation workflow applies
+the metadata; the WEB feed continues to retain its previous version when audio
+resolution is unavailable.

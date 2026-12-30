@@ -237,3 +237,30 @@ test('descriptions include a visible, clickable original source page link and pr
   assert.ok(rss.includes('<link>' + xml(item.pageUrl) + '</link>'));
   assert.ok(!episodeDescriptionHtml(week, { ...item, pageUrl: 'javascript:bad' }).includes('<a href='));
 });
+
+test('coordinated show artwork uses distinct HTTPS JPEGs and standard RSS thumbnails without changing episodes', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const week = schedule2027.weeks[0];
+  const now = parseDate('2026-12-28');
+  const item = { title: 'Example', pageUrl: 'https://example.org/source', mediaUrl: 'https://example.org/audio.mp3' };
+  const artworkBase = 'https://m0smith.github.io/second-witness-podcast/artwork/';
+  const expected = {'podcast.xml':'complete-audio','liahona.xml':'referenced-talks','web.xml':'world-english-bible'};
+  for (const [filename, slug] of Object.entries(expected)) {
+    const meta = FEED_METADATA[filename];
+    assert.equal(meta.artwork, slug);
+    const old = renderFeed('', meta.title, meta.description, week, [item], schedule2027.source, now);
+    const updated = renderFeed(old, meta.title, meta.description, week, [item], schedule2027.source, now, slug);
+    assert.ok(updated.includes('xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"'));
+    assert.ok(updated.includes('<itunes:image href="' + artworkBase + slug + '.jpg"/>'));
+    assert.ok(updated.includes('<url>' + artworkBase + slug + '-rss.jpg</url>'));
+    assert.ok(updated.includes('<width>144</width>') && updated.includes('<height>144</height>'));
+    for (const file of [slug + '.jpg', slug + '-rss.jpg']) {
+      const bytes = fs.readFileSync(path.join(__dirname, '..', 'artwork', file));
+      assert.equal(bytes.readUInt16BE(0), 0xffd8);
+      assert.ok(bytes.length < 500000, file);
+    }
+    assert.deepEqual(updated.match(/<item>[\s\S]*?<\/item>/g), old.match(/<item>[\s\S]*?<\/item>/g));
+    assert.equal(renderFeed(updated, meta.title, meta.description, week, [item], schedule2027.source, parseDate('2026-12-29'), slug), updated);
+  }
+});

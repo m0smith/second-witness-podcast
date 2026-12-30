@@ -42,3 +42,12 @@ Generating rewrites `podcast.xml`, `liahona.xml` and `web.xml`; discard those ch
 - [AGENTS.md](AGENTS.md) — conventions for AI coding agents (Codex, Claude Code)
 
 
+
+## Cover artwork
+
+Each feed uses original Second Witness stained-glass artwork (the First Vision and the
+Ascension), approved December 29, 2026. Full-size 3000 × 3000 sRGB JPEGs and 144 × 144
+RSS thumbnails are in [artwork/](artwork/). The generator publishes the corresponding
+channel-level iTunes and standard RSS image URLs; episodes inherit their show's artwork.
+Audio sources, subscription URLs and episode GUIDs are unchanged. Second Witness is
+independent and unofficial; the artwork does not use official Church logos or images.
