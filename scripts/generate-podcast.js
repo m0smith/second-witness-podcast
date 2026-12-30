@@ -399,17 +399,21 @@ function itemsThroughToday(items, week, now) {
 const CHURCH_SOURCE = 'The Church of Jesus Christ of Latter-day Saints';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
+const ARTWORK_BASE = 'https://m0smith.github.io/second-witness-podcast/artwork/';
 const FEED_METADATA = {
   'podcast.xml': {
     title: 'Second Witness — Come, Follow Me: Complete Audio',
+    artwork: 'complete-audio',
     description: 'Study the weekly Come, Follow Me lesson by listening to the lesson audio, assigned scriptures, and available referenced resources. New weekly selections are published together. Second Witness is an independent, unofficial listening hub linking to Church-hosted audio.'
   },
   'liahona.xml': {
     title: 'Second Witness — Come, Follow Me: Referenced Talks',
+    artwork: 'referenced-talks',
     description: 'Discover the general conference messages and Liahona or other magazine articles referenced in the assigned Come, Follow Me lesson, when audio is available. Updated weekly. Second Witness is independent and unofficial; audio remains hosted by the original publisher.'
   },
   'web.xml': {
     title: 'Second Witness — Come, Follow Me: World English Bible',
+    artwork: 'world-english-bible',
     description: 'Listen to the assigned Bible chapters in the World English Bible, a public-domain translation, alongside your weekly Come, Follow Me study. Published weekly when publisher audio is available. Second Witness links to eBible.org audio and is independent and unofficial.'
   }
 };
@@ -507,7 +511,7 @@ function enrichArchivedItem(item) {
   return item.replace(/<description>[\s\S]*?<\/description>/, () => '<description>' + rich + '</description>');
 }
 
-function renderFeed(previous, title, description, week, items, source, now = new Date()) {
+function renderFeed(previous, title, description, week, items, source, now = new Date(), artwork) {
   // Keep GUIDs stable and keep previously published items accessible. A repeated
   // resource is listed once, with the newest week's description.
   const currentItems = items.map(item => `    <item>
@@ -522,12 +526,22 @@ function renderFeed(previous, title, description, week, items, source, now = new
   const rssItems = [...currentItems, ...(previous.match(/    <item>[\s\S]*?<\/item>/g) || []).map(enrichArchivedItem)]
     .filter(item => { const id = guid(item); if (!id || seen.has(id)) return false; seen.add(id); return true; })
     .join('\n');
+  // The high-resolution cover is used by podcast clients; standard RSS has a 144px image limit.
+  const artworkTags = artwork ? `
+    <itunes:image href="${xml(ARTWORK_BASE + artwork + '.jpg')}"/>
+    <image>
+      <url>${xml(ARTWORK_BASE + artwork + '-rss.jpg')}</url>
+      <title>${xml(title)}</title>
+      <link>${xml(source)}</link>
+      <width>144</width>
+      <height>144</height>
+    </image>` : '';
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
     <title>${xml(title)}</title>
     <link>${xml(source)}</link>
     <description>${xml(description)}</description>
-    <language>en-us</language>
+    <language>en-us</language>${artworkTags}
     <lastBuildDate>${now.toUTCString()}</lastBuildDate>
 ${rssItems}
   </channel></rss>\n`;
@@ -540,7 +554,7 @@ function writeFeed(filename, title, description, week, items) {
   const filepath = path.join(ROOT, filename);
   const previous = fs.existsSync(filepath) ? fs.readFileSync(filepath, 'utf8') : '';
   const source = SCHEDULES.find(s => s.weeks.includes(week)).source;
-  fs.writeFileSync(filepath, renderFeed(previous, title, description, week, items, source));
+  fs.writeFileSync(filepath, renderFeed(previous, title, description, week, items, source, new Date(), FEED_METADATA[filename].artwork));
 }
 
 function chaptersForWeek(week) {
