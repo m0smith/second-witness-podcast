@@ -1,0 +1,52 @@
+{
+  "portraits": {
+    "Jeffrey R. Holland": {
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Elder_Jeffrey_R._Holland.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elder_Jeffrey_R._Holland.jpg",
+      "creator": "The Church of Jesus Christ of Latter-day Saints",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "verification": "Wikimedia VRT permission confirmation",
+      "title": "Elder Jeffrey R. Holland.jpg"
+    },
+    "Neil L. Andersen": {
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/29/Elder_Neil_L._Andersen_%2841939014311%29.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elder_Neil_L._Andersen_(41939014311).jpg",
+      "creator": "Ben P L",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "verification": "Wikimedia Flickr license review, 2018-05-12",
+      "title": "Elder Neil L. Andersen (41939014311).jpg"
+    },
+    "Quentin L. Cook": {
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Elder_Quentin_L._Cook.png",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elder_Quentin_L._Cook.png",
+      "creator": "Leslie Nilsson",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "verification": "Wikimedia VRT permission confirmation",
+      "title": "Elder Quentin L. Cook.png"
+    },
+    "Dallin H. Oaks": {
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/67/Elder_Dallin_Oaks-30_%284390474035%29.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elder_Dallin_Oaks-30_(4390474035).jpg",
+      "creator": "Harvard Law Record",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "verification": "Wikimedia Flickr license review, 2024-09-09",
+      "title": "Elder Dallin Oaks-30 (4390474035).jpg"
+    }
+  },
+  "archivedSpeakers": {
+    "/study/general-conference/2021/10/46cook": {
+      "speaker": "Quentin L. Cook",
+      "title": "Personal Peace in Challenging Times",
+      "sourceUrl": "https://www.churchofjesuschrist.org/study/general-conference/2021/10/46cook?lang=eng"
+    },
+    "/study/broadcasts/christmas-devotional/2022/12/14oaks": {
+      "speaker": "Dallin H. Oaks",
+      "title": "Good Tidings of Great Joy",
+      "sourceUrl": "https://www.churchofjesuschrist.org/study/broadcasts/christmas-devotional/2022/12/14oaks?lang=eng"
+    }
+  }
+}

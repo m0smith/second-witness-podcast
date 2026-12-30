@@ -48,9 +48,19 @@ Generating rewrites `podcast.xml`, `liahona.xml` and `web.xml`; discard those ch
 Each feed uses original Second Witness stained-glass artwork (the First Vision and the
 Ascension), approved December 29, 2026. Full-size 3000 × 3000 sRGB JPEGs and 144 × 144
 RSS thumbnails are in [artwork/](artwork/). The generator publishes the corresponding
-channel-level iTunes and standard RSS image URLs; episodes inherit their show's artwork.
+channel-level iTunes and standard RSS image URLs. Referenced talks with a verified
+speaker photograph receive item-level `itunes:image` and a visible photo credit.
+Other episodes inherit the show cover.
 Audio sources, subscription URLs and episode GUIDs are unchanged. Second Witness is
-independent and unofficial; the artwork does not use official Church logos or images.
+independent and unofficial; the show artwork does not use official Church logos or images.
+
+The curated [episode artwork registry](data/episode-artwork.json) records reusable
+Wikimedia Commons photographs, creators, licenses, and verification evidence.
+Only exact single-author matches or independently verified archival talk mappings
+are used. Add entries after verifying identity, reuse rights and attribution; no
+automated image searches or Church image downloads are performed. Photos are linked
+in their original form (not square-cropped); podcast clients may crop or ignore
+item-level artwork. Unknown or uncleared speakers fall back to show artwork.
 
 ### Metadata-only publishing
 

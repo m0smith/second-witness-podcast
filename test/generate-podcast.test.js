@@ -367,3 +367,77 @@ test('recover earliest observed publication from local first-parent Git history,
     assert.ok(after.includes('<pubDate>Mon, 28 Dec 2026 07:15:00 +0000</pubDate>'));
   } finally { fs.rmSync(root,{recursive:true,force:true}); }
 });
+
+test('approved speaker artwork has provenance, attaches to new talks, and survives refresh without duplicate credits', () => {
+  const { refreshFeedMetadata } = require('../scripts/generate-podcast.js');
+  const { portraits } = require('../data/episode-artwork.json');
+  const week = schedule2027.weeks[0], now = parseDate('2026-12-28');
+  const speakers = Object.keys(portraits);
+  const items = speakers.map((speaker, i) => ({
+    title: 'Talk ' + i, authors: [speaker],
+    pageUrl: 'https://www.churchofjesuschrist.org/study/general-conference/2026/10/test' + i,
+    mediaUrl: 'https://example.org/art-' + i + '.mp3'
+  }));
+  for (const portrait of Object.values(portraits)) {
+    assert.equal(new URL(portrait.imageUrl).hostname, 'upload.wikimedia.org');
+    assert.equal(new URL(portrait.sourceUrl).hostname, 'commons.wikimedia.org');
+    assert.equal(new URL(portrait.licenseUrl).hostname, 'creativecommons.org');
+    assert.ok(portrait.creator && portrait.title && portrait.verification);
+  }
+  const filename = 'liahona.xml', meta = FEED_METADATA[filename];
+  const first = renderFeed('', meta.title, meta.description, week, items, schedule2027.source, now, meta.artwork, filename);
+  const episodes = first.match(/<item>[\s\S]*?<\/item>/g);
+  for (const [i, episode] of episodes.entries()) {
+    const p = portraits[speakers[i]];
+    assert.ok(episode.includes('<itunes:image href="' + xml(p.imageUrl) + '"/>'));
+    assert.ok(episode.includes(p.licenseUrl) && episode.includes(p.sourceUrl));
+    assert.equal((episode.match(/second-witness-artwork-credit/g) || []).length, 1);
+  }
+  assert.equal(refreshFeedMetadata(first, filename, parseDate('2027-01-04')), first);
+  assert.equal(renderFeed(first, meta.title, meta.description, week, items, schedule2027.source, parseDate('2027-01-04'), meta.artwork, filename), first);
+  assert.ok(first.includes('<itunes:image href="https://m0smith.github.io/second-witness-podcast/artwork/referenced-talks.jpg"/>'));
+});
+
+test('unknown, multiple, unapproved or non-talk authors inherit the show cover; stale art is removed', () => {
+  const { refreshFeedMetadata } = require('../scripts/generate-podcast.js');
+  const week = schedule2027.weeks[0], now = parseDate('2026-12-28');
+  const base = 'https://www.churchofjesuschrist.org/study';
+  const items = [
+    {authors:['Susan H. Porter'],pageUrl:base+'/general-conference/2024/04/42porter'},
+    {authors:['Neil L. Andersen','Jeffrey R. Holland'],pageUrl:base+'/general-conference/2026/10/multiple'},
+    {authors:['Jeffrey R. Holland'],pageUrl:base+'/scriptures/nt/matt/1'},
+    {authors:['Jeffrey R. Holland'],pageUrl:base+'/manual/come-follow-me-for-home-and-church-new-testament-2027/01'},
+    {authors:['Jeffrey R. Holland'],pageUrl:'https://example.org/general-conference/2026/10/fake'},
+    {authors:[],pageUrl:base+'/general-conference/2026/10/57holland'},
+    {authors:['Neil L. Andersen'],pageUrl:'https://ebible.org/eng-web/MAT01.htm'},
+  ].map((item,i)=>({...item,title:'Test '+i,mediaUrl:'https://example.org/fallback-'+i+'.mp3'}));
+  const rss = renderFeed('', 'Test', 'Test', week, items, schedule2027.source, now);
+  const stale = rss.replace('      <guid', '      <itunes:image href="https://example.org/old.jpg"/>\n      <guid')
+    .replace('</description>\n      <link>', '\n&lt;p class=&quot;second-witness-artwork-credit&quot;&gt;old credit&lt;/p&gt;</description>\n      <link>');
+  const refreshed = refreshFeedMetadata(stale,'podcast.xml',now);
+  assert.deepEqual(refreshed.match(/<item>[\s\S]*?<\/item>/g),rss.match(/<item>[\s\S]*?<\/item>/g));
+  for (const item of refreshed.match(/<item>[\s\S]*?<\/item>/g)) {
+    assert.doesNotMatch(item, /itunes:image|second-witness-artwork-credit/);
+  }
+});
+
+test('verified archival talk mapping adds only artwork and credit in metadata-only mode', () => {
+  const { refreshFeedMetadata } = require('../scripts/generate-podcast.js');
+  const { archivedSpeakers, portraits } = require('../data/episode-artwork.json');
+  const week = schedule2027.weeks[0], now = parseDate('2026-12-28');
+  const cases = Object.values(archivedSpeakers);
+  for (const entry of cases) {
+    const item = {title:entry.title,pageUrl:entry.sourceUrl,mediaUrl:'https://example.org/archive.mp3'};
+    const rss = renderFeed('', 'Test', 'Test', week, [item], schedule2027.source, now);
+    const strip = source => source.replace(/\n      <itunes:image[^>]*\/>/g, '')
+      .replace(/\n&lt;p class=&quot;second-witness-artwork-credit&quot;&gt;[\s\S]*?&lt;\/p&gt;/g, '');
+    const before = strip(rss);
+    const after = refreshFeedMetadata(before,'podcast.xml',now);
+    const onlyItem = source => source.match(/<item>[\s\S]*?<\/item>/)[0];
+    assert.ok(onlyItem(after).includes(portraits[entry.speaker].imageUrl));
+    assert.equal(strip(onlyItem(after)),onlyItem(before));
+    assert.equal(refreshFeedMetadata(after,'podcast.xml',parseDate('2027-01-04')),after);
+    const mismatch = before.replace('<title>'+entry.title+'</title>','<title>Different title</title>');
+    assert.doesNotMatch(onlyItem(refreshFeedMetadata(mismatch,'podcast.xml',now)), /itunes:image/);
+  }
+});
